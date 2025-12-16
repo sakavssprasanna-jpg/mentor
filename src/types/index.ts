@@ -94,6 +94,22 @@ export interface Schedule {
   created_at: string;
 }
 
+export type EmailProvider = 'gmail' | 'outlook';
+
+export interface EmailConnection {
+  id: string;
+  user_id: string;
+  provider: EmailProvider;
+  email_address: string;
+  access_token: string;
+  refresh_token: string | null;
+  token_expires_at: string;
+  is_active: boolean;
+  last_synced: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Email {
   id: string;
   user_id: string;
@@ -104,6 +120,7 @@ export interface Email {
   is_read: boolean;
   priority: string | null;
   received_at: string;
+  connection_id: string | null;
   created_at: string;
 }
 

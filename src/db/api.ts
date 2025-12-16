@@ -5,6 +5,7 @@ import type {
   CodingProfile,
   Schedule,
   Email,
+  EmailConnection,
   PerformanceAnalytics,
 } from '@/types';
 
@@ -236,5 +237,89 @@ export const performanceApi = {
       .maybeSingle();
     if (error) throw error;
     return data;
+  },
+};
+
+export const emailConnectionsApi = {
+  getByUserId: async (userId: string): Promise<EmailConnection[]> => {
+    const { data, error } = await supabase
+      .from('email_connections')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  getActiveByUserId: async (userId: string): Promise<EmailConnection[]> => {
+    const { data, error } = await supabase
+      .from('email_connections')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  getById: async (id: string): Promise<EmailConnection | null> => {
+    const { data, error } = await supabase
+      .from('email_connections')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  create: async (connection: Omit<EmailConnection, 'id' | 'created_at' | 'updated_at'>): Promise<EmailConnection | null> => {
+    const { data, error } = await supabase
+      .from('email_connections')
+      .insert(connection)
+      .select()
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  update: async (id: string, updates: Partial<EmailConnection>): Promise<EmailConnection | null> => {
+    const { data, error } = await supabase
+      .from('email_connections')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  updateLastSynced: async (id: string): Promise<EmailConnection | null> => {
+    const { data, error } = await supabase
+      .from('email_connections')
+      .update({ last_synced: new Date().toISOString() })
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  deactivate: async (id: string): Promise<EmailConnection | null> => {
+    const { data, error } = await supabase
+      .from('email_connections')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  delete: async (id: string): Promise<void> => {
+    const { error } = await supabase
+      .from('email_connections')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
   },
 };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { emailsApi } from '@/db/api';
+import { emailsApi, emailConnectionsApi } from '@/db/api';
+import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Mail, Search, Briefcase, Code2, Bell, FileText, Circle, Star, RefreshCw, Filter, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import type { Email, EmailCategory } from '@/types';
+import { EmailConnectionDialog } from '@/components/emails/EmailConnectionDialog';
+import { ConnectedAccounts } from '@/components/emails/ConnectedAccounts';
+import type { Email, EmailCategory, EmailConnection, EmailProvider } from '@/types';
 
 // Email categorization logic based on sender, subject, and content
 const categorizeEmail = (sender: string, subject: string, content: string): EmailCategory => {
@@ -106,10 +109,24 @@ export default function Emails() {
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [syncing, setSyncing] = useState(false);
+  const [connections, setConnections] = useState<EmailConnection[]>([]);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [syncingConnectionId, setSyncingConnectionId] = useState<string | null>(null);
 
   useEffect(() => {
     loadEmails();
+    loadConnections();
   }, [profile?.id]);
+
+  const loadConnections = async () => {
+    if (!profile?.id) return;
+    try {
+      const data = await emailConnectionsApi.getActiveByUserId(profile.id);
+      setConnections(data);
+    } catch (error) {
+      console.error('Error loading connections:', error);
+    }
+  };
 
   const loadEmails = async () => {
     if (!profile?.id) return;
@@ -219,6 +236,7 @@ export default function Emails() {
             is_read: email.is_read,
             priority,
             received_at: email.received_at,
+            connection_id: null,
           };
         });
 
@@ -260,6 +278,118 @@ export default function Emails() {
       } catch (error) {
         console.error('Failed to mark email as read:', error);
       }
+    }
+  };
+
+  const handleConnect = async (provider: EmailProvider) => {
+    if (!profile?.id) return;
+    
+    setIsConnecting(true);
+    try {
+      // In a real implementation, this would:
+      // 1. Open OAuth popup/redirect
+      // 2. Get authorization code
+      // 3. Exchange for access token
+      // 4. Store connection in database
+      
+      // For demo purposes, show a message
+      toast.info(
+        `OAuth integration for ${provider} requires:\n` +
+        `1. OAuth app registration\n` +
+        `2. Client ID and Secret configuration\n` +
+        `3. Redirect URI setup\n\n` +
+        `Using mock data for demonstration.`,
+        { duration: 5000 }
+      );
+      
+      // Simulate connection creation (demo mode)
+      // In production, this would be done after successful OAuth
+      const mockConnection: Omit<EmailConnection, 'id' | 'created_at' | 'updated_at'> = {
+        user_id: profile.id,
+        provider,
+        email_address: `user@${provider}.com`,
+        access_token: 'mock_access_token',
+        refresh_token: 'mock_refresh_token',
+        token_expires_at: new Date(Date.now() + 3600000).toISOString(),
+        is_active: true,
+        last_synced: null,
+      };
+      
+      // Uncomment in production:
+      // const newConnection = await emailConnectionsApi.create(mockConnection);
+      // if (newConnection) {
+      //   setConnections(prev => [...prev, newConnection]);
+      //   toast.success(`${provider} account connected successfully!`);
+      //   await syncConnection(newConnection.id);
+      // }
+      
+    } catch (error) {
+      console.error('Error connecting email:', error);
+      toast.error('Failed to connect email account');
+    } finally {
+      setIsConnecting(false);
+    }
+  };
+
+  const handleDisconnect = async (connectionId: string) => {
+    try {
+      await emailConnectionsApi.deactivate(connectionId);
+      setConnections(prev => prev.filter(c => c.id !== connectionId));
+      toast.success('Email account disconnected');
+    } catch (error) {
+      console.error('Error disconnecting email:', error);
+      toast.error('Failed to disconnect email account');
+    }
+  };
+
+  const syncConnection = async (connectionId: string) => {
+    if (!profile?.id) return;
+    
+    setSyncingConnectionId(connectionId);
+    try {
+      const connection = connections.find(c => c.id === connectionId);
+      if (!connection) return;
+
+      // Call Edge Function to fetch emails
+      const { data, error } = await supabase.functions.invoke('fetch-emails', {
+        body: {
+          connectionId: connection.id,
+          provider: connection.provider,
+          accessToken: connection.access_token,
+          userId: profile.id,
+        },
+      });
+
+      if (error) {
+        const errorMsg = await error?.context?.text();
+        console.error('Edge function error in fetch-emails:', errorMsg);
+        throw new Error(errorMsg || 'Failed to fetch emails');
+      }
+
+      if (data?.emails && Array.isArray(data.emails)) {
+        // Insert fetched emails into database
+        for (const email of data.emails) {
+          try {
+            await emailsApi.create(email);
+          } catch (error) {
+            console.error('Error inserting email:', error);
+          }
+        }
+
+        // Update last synced timestamp
+        await emailConnectionsApi.updateLastSynced(connectionId);
+        
+        // Reload emails and connections
+        await loadEmails();
+        await loadConnections();
+        
+        toast.success(`Synced ${data.count} emails from ${connection.provider}`);
+      }
+    } catch (error) {
+      console.error('Error syncing connection:', error);
+      toast.error('Failed to sync emails');
+    } finally {
+      setSyncingConnectionId(null);
     }
   };
 
@@ -361,8 +491,19 @@ export default function Emails() {
             <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
             Sync
           </Button>
+          <EmailConnectionDialog onConnect={handleConnect} isConnecting={isConnecting} />
         </div>
       </div>
+
+      {/* Connected Accounts Section */}
+      {connections.length > 0 && (
+        <ConnectedAccounts
+          connections={connections}
+          onDisconnect={handleDisconnect}
+          onSync={syncConnection}
+          syncing={syncingConnectionId}
+        />
+      )}
 
       {/* Category Stats Cards */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
