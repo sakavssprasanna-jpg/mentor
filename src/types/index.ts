@@ -7,6 +7,7 @@ export interface Option {
 
 export type UserRole = 'user' | 'admin';
 export type OpportunityType = 'internship' | 'job' | 'hackathon' | 'scholarship';
+export type OpportunityStatus = 'open' | 'upcoming' | 'closed';
 export type EmailCategory = 'opportunities' | 'coding_platforms' | 'notifications' | 'general';
 
 export interface Profile {
@@ -27,6 +28,8 @@ export interface Opportunity {
   type: OpportunityType;
   description: string | null;
   deadline: string;
+  start_date: string;
+  end_date: string;
   application_url: string | null;
   requirements: string[] | null;
   created_at: string;

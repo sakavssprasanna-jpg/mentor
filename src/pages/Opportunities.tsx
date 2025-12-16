@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Briefcase, Calendar, Building2, ExternalLink } from 'lucide-react';
-import type { Opportunity } from '@/types';
+import { Briefcase, Calendar, Building2, ExternalLink, Clock, Sparkles } from 'lucide-react';
+import type { Opportunity, OpportunityStatus } from '@/types';
 
 export default function Opportunities() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedType, setSelectedType] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('open');
 
   useEffect(() => {
     loadOpportunities();
@@ -28,10 +28,63 @@ export default function Opportunities() {
     }
   };
 
-  const filteredOpportunities =
-    selectedType === 'all'
-      ? opportunities
-      : opportunities.filter((opp) => opp.type === selectedType);
+  const getOpportunityStatus = (opportunity: Opportunity): OpportunityStatus => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const startDate = new Date(opportunity.start_date);
+    startDate.setHours(0, 0, 0, 0);
+    
+    const endDate = new Date(opportunity.end_date);
+    endDate.setHours(0, 0, 0, 0);
+
+    if (endDate < today) {
+      return 'closed';
+    } else if (startDate > today) {
+      return 'upcoming';
+    } else {
+      return 'open';
+    }
+  };
+
+  const isNewOpportunity = (createdAt: string): boolean => {
+    const created = new Date(createdAt);
+    const today = new Date();
+    const daysDiff = Math.floor((today.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
+    return daysDiff <= 7;
+  };
+
+  const getDaysUntilDeadline = (endDate: string): number => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const deadline = new Date(endDate);
+    deadline.setHours(0, 0, 0, 0);
+    return Math.floor((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  };
+
+  const sortOpportunities = (opps: Opportunity[]): Opportunity[] => {
+    return [...opps].sort((a, b) => {
+      // Sort by closest deadline first
+      const daysA = getDaysUntilDeadline(a.end_date);
+      const daysB = getDaysUntilDeadline(b.end_date);
+      return daysA - daysB;
+    });
+  };
+
+  const filteredOpportunities = sortOpportunities(
+    opportunities.filter((opp) => {
+      const status = getOpportunityStatus(opp);
+      if (selectedStatus === 'open') {
+        return status === 'open';
+      } else if (selectedStatus === 'upcoming') {
+        return status === 'upcoming';
+      }
+      return false;
+    })
+  );
+
+  const openCount = opportunities.filter((opp) => getOpportunityStatus(opp) === 'open').length;
+  const upcomingCount = opportunities.filter((opp) => getOpportunityStatus(opp) === 'upcoming').length;
 
   const handleApplyClick = (opportunity: Opportunity) => {
     if (opportunity.application_url) {
@@ -49,25 +102,55 @@ export default function Opportunities() {
     return colors[type] || 'bg-muted text-muted-foreground';
   };
 
+  const getStatusBadge = (opportunity: Opportunity) => {
+    const status = getOpportunityStatus(opportunity);
+    const daysUntil = getDaysUntilDeadline(opportunity.end_date);
+    
+    if (status === 'open') {
+      if (daysUntil <= 3) {
+        return (
+          <Badge variant="destructive" className="text-xs">
+            Closing Soon
+          </Badge>
+        );
+      }
+      return (
+        <Badge variant="default" className="text-xs bg-accent">
+          Open
+        </Badge>
+      );
+    } else if (status === 'upcoming') {
+      return (
+        <Badge variant="secondary" className="text-xs">
+          Upcoming
+        </Badge>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="p-6 xl:p-8 space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Present Opportunities</h1>
+        <h1 className="text-3xl font-bold">Opportunities</h1>
         <p className="text-muted-foreground">
-          Discover internships, jobs, hackathons, and scholarships tailored for you
+          Discover current and upcoming opportunities for 2025
         </p>
       </div>
 
-      <Tabs value={selectedType} onValueChange={setSelectedType}>
+      <Tabs value={selectedStatus} onValueChange={setSelectedStatus}>
         <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="internship">Internships</TabsTrigger>
-          <TabsTrigger value="job">Jobs</TabsTrigger>
-          <TabsTrigger value="hackathon">Hackathons</TabsTrigger>
-          <TabsTrigger value="scholarship">Scholarships</TabsTrigger>
+          <TabsTrigger value="open" className="gap-2">
+            <Clock className="h-4 w-4" />
+            Open ({openCount})
+          </TabsTrigger>
+          <TabsTrigger value="upcoming" className="gap-2">
+            <Sparkles className="h-4 w-4" />
+            Upcoming ({upcomingCount})
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value={selectedType} className="mt-6">
+        <TabsContent value={selectedStatus} className="mt-6">
           {loading ? (
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
               {[...Array(6)].map((_, i) => (
@@ -84,66 +167,115 @@ export default function Opportunities() {
             </div>
           ) : filteredOpportunities.length > 0 ? (
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-              {filteredOpportunities.map((opportunity) => (
-                <Card
-                  key={opportunity.id}
-                  className="hover:shadow-lg transition-all duration-300 hover:border-primary/40"
-                >
-                  <CardHeader>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1">
-                        <CardTitle className="text-lg">{opportunity.title}</CardTitle>
-                        <CardDescription className="flex items-center gap-1 mt-1">
-                          <Building2 className="h-3 w-3" />
-                          {opportunity.organization}
-                        </CardDescription>
-                      </div>
-                      <Badge className={getTypeColor(opportunity.type)} variant="outline">
-                        {opportunity.type}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground line-clamp-3">
-                      {opportunity.description}
-                    </p>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Calendar className="h-4 w-4" />
-                      <span>Deadline: {new Date(opportunity.deadline).toLocaleDateString()}</span>
-                    </div>
-                    {opportunity.requirements && opportunity.requirements.length > 0 && (
-                      <div className="space-y-2">
-                        <p className="text-xs font-medium">Requirements:</p>
-                        <div className="flex flex-wrap gap-1">
-                          {opportunity.requirements.slice(0, 3).map((req, idx) => (
-                            <Badge key={idx} variant="secondary" className="text-xs">
-                              {req}
-                            </Badge>
-                          ))}
-                          {opportunity.requirements.length > 3 && (
-                            <Badge variant="secondary" className="text-xs">
-                              +{opportunity.requirements.length - 3} more
-                            </Badge>
-                          )}
-                        </div>
+              {filteredOpportunities.map((opportunity) => {
+                const daysUntil = getDaysUntilDeadline(opportunity.end_date);
+                const isNew = isNewOpportunity(opportunity.created_at);
+                
+                return (
+                  <Card
+                    key={opportunity.id}
+                    className="hover:shadow-lg transition-all duration-300 hover:border-primary/40 relative"
+                  >
+                    {isNew && (
+                      <div className="absolute -top-2 -right-2 z-10">
+                        <Badge className="bg-secondary text-secondary-foreground shadow-md gap-1">
+                          <Sparkles className="h-3 w-3" />
+                          New
+                        </Badge>
                       </div>
                     )}
-                    <Button
-                      className="w-full gap-2"
-                      onClick={() => handleApplyClick(opportunity)}
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      Apply Now
-                    </Button>
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <CardTitle className="text-lg">{opportunity.title}</CardTitle>
+                          <CardDescription className="flex items-center gap-1 mt-1">
+                            <Building2 className="h-3 w-3" />
+                            {opportunity.organization}
+                          </CardDescription>
+                        </div>
+                        <div className="flex flex-col gap-1 items-end">
+                          <Badge className={getTypeColor(opportunity.type)} variant="outline">
+                            {opportunity.type}
+                          </Badge>
+                          {getStatusBadge(opportunity)}
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="text-sm text-muted-foreground line-clamp-3">
+                        {opportunity.description}
+                      </p>
+                      
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-sm">
+                          <Calendar className="h-4 w-4 text-muted-foreground" />
+                          <div className="flex-1">
+                            <div className="text-xs text-muted-foreground">Application Period</div>
+                            <div className="font-medium">
+                              {new Date(opportunity.start_date).toLocaleDateString()} - {new Date(opportunity.end_date).toLocaleDateString()}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {selectedStatus === 'open' && (
+                          <div className="flex items-center gap-2 text-sm">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <span className={daysUntil <= 7 ? 'text-destructive font-medium' : 'text-muted-foreground'}>
+                              {daysUntil === 0 ? 'Last day!' : daysUntil === 1 ? '1 day left' : `${daysUntil} days left`}
+                            </span>
+                          </div>
+                        )}
+                        
+                        {selectedStatus === 'upcoming' && (
+                          <div className="flex items-center gap-2 text-sm">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-muted-foreground">
+                              Opens in {Math.floor((new Date(opportunity.start_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {opportunity.requirements && opportunity.requirements.length > 0 && (
+                        <div className="space-y-2">
+                          <p className="text-xs font-medium">Requirements:</p>
+                          <div className="flex flex-wrap gap-1">
+                            {opportunity.requirements.slice(0, 3).map((req, idx) => (
+                              <Badge key={idx} variant="secondary" className="text-xs">
+                                {req}
+                              </Badge>
+                            ))}
+                            {opportunity.requirements.length > 3 && (
+                              <Badge variant="secondary" className="text-xs">
+                                +{opportunity.requirements.length - 3} more
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
+                      <Button
+                        className="w-full gap-2"
+                        onClick={() => handleApplyClick(opportunity)}
+                        disabled={selectedStatus === 'upcoming'}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        {selectedStatus === 'upcoming' ? 'Not Open Yet' : 'Apply Now'}
+                      </Button>
                   </CardContent>
                 </Card>
-              ))}
+              );
+              })}
             </div>
           ) : (
             <Card>
               <CardContent className="py-12 text-center">
                 <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">No opportunities found in this category</p>
+                <p className="text-muted-foreground">
+                  {selectedStatus === 'open' 
+                    ? 'No open opportunities at the moment. Check upcoming opportunities!' 
+                    : 'No upcoming opportunities. Check back later for new additions!'}
+                </p>
               </CardContent>
             </Card>
           )}
