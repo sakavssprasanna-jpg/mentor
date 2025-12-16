@@ -364,7 +364,7 @@ export default function SchedulePage() {
                                 </span>
                               </div>
                               <p className="font-semibold capitalize">
-                                {block.task_type.replace('_', ' ')}
+                                {block.task_type?.replace('_', ' ') || 'Task'}
                                 {block.topic && `: ${block.topic}`}
                               </p>
                               {block.description && (
