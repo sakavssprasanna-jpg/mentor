@@ -4,62 +4,64 @@
 
 ### 1.1 Application Name
 Personal AI Mentor Platform
-\n### 1.2 Application Description
+
+### 1.2 Application Description
 An AI-powered full-stack web application designed to serve as a personal mentor for students and job seekers, helping them discover opportunities, practice coding, manage schedules, and track performance progress.
 
-### 1.3 Target Users\nStudents and job seekers looking for internships, jobs, hackathons, and scholarships while improving their coding skills and productivity.
+### 1.3 Target Users
+Students and job seekers looking for internships, jobs, hackathons, and scholarships while improving their coding skills and productivity.
 
 ---
 
 ## 2. Core Functional Modules
-
-### 2.1 Authentication System
-- Secure user registration and login using email and password\n- Clean, minimal, and professional authentication UI
-- Automatic redirect to Dashboard after successful login
+\n### 2.1 Authentication System
+- Secure user registration and login using email and password
+- Clean, minimal, and professional authentication UI\n- Automatic redirect to Dashboard after successful login
 - Secure session management and user state persistence
 
 ### 2.2 Dashboard
-- Personalized welcome message displaying user name
-- Today's focus summary section
+- Personalized welcome message displaying user name\n- Today's focus summary section
 - Performance snapshot overview
 - Daily progress tracker showing solved problems vs daily target
-- Sidebar navigation menu including:
-  - Dashboard
+- Sidebar navigation menu including:\n  - Dashboard
   - Present Opportunities
   - Coding Practice
   - Smart Schedule
-  - Performance Analytics\n  - Emails
+  - Performance Analytics
+  - Emails
   - Profile
 - Card-based layout with icons and smooth animations
 
 ### 2.3 Present Opportunities Module
 - Display opportunities including internships, jobs, hackathons, and scholarships with automatic date-based classification
 - Each opportunity contains:
-  - Title\n  - Organization name
-  - Start Date (opportunity opening date)\n  - End Date (application deadline)
+  - Title
+  - Organization name
+  - Start Date (opportunity opening date)
+  - End Date (application deadline)
   - Brief description
   - Status badge (Open/Upcoming/Closed)
-  - 'Apply Now' button
-- Automatic status determination based on current system date:
-  - **Closed**: End Date < today (not displayed in main tabs)
-  - **Upcoming/Future**: Start Date > today
-  - **Open/Present**: Start Date ≤ today ≤ End Date
+  - 'Apply Now' button\n- Automatic status determination based on current system date:\n  - **Closed**: End Date < today (not displayed in main tabs)
+  - **Upcoming/Future**: Start Date > today\n  - **Open/Present**: Start Date ≤ today ≤ End Date
 - Tab-based navigation:\n  - **Present/Open Tab**: Display currently open opportunities
   - **Upcoming/Future Tab**: Display future opportunities not yet started
 - Sorting logic:
   - Primary: Closest deadline (End Date ascending)
-  - Secondary: Relevance score based on user profile\n- Visual indicators:
-  - 'New' badge for opportunities added within the last 7 days\n  - Color-coded status badges (green for Open, blue for Upcoming)
+  - Secondary: Relevance score based on user profile
+- Visual indicators:
+  - 'New' badge for opportunities added within the last 7 days
+  - Color-coded status badges (green for Open, blue for Upcoming)
   - Deadline urgency indicator (e.g., 'Ends in 3 days')
 - When user clicks 'Apply Now' button, directly open the official opportunity link in a new tab
-- Dynamic updates to ensure users always see current and upcoming 2025 opportunities
+- Dynamic updates to ensure users always see current and upcoming2025 opportunities
 - Maintain smooth and professional user experience with appropriate loading states and transitions
 
-### 2.4 Coding Profile Analysis
-- Allow users to input profile URLs:
+### 2.4 Coding Profile Analysis\n- Allow users to input profile URLs:
   - LeetCode profile URL
   - HackerRank profile URL
-- Fetch real performance data from platforms:\n  - Total problems solved correctly\n  - Difficulty-wise breakdown (Easy/Medium/Hard)
+- Fetch real performance data from platforms:
+  - Total problems solved correctly
+  - Difficulty-wise breakdown (Easy/Medium/Hard)
   - Exclude wrong attempts and unsolved problems from analysis
   - Practice consistency metrics
 - Analyze and display performance insights:
@@ -68,8 +70,7 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
   - Calculate problem-solving patterns and consistency
   - Track progress over time
 - Store fetched data for daily recommendation generation
-
-### 2.5 Coding Practice Module
+\n### 2.5 Coding Practice Module
 - Fetch and analyze real user data from provided profile URLs (LeetCode and HackerRank)
 - Generate personalized daily problem recommendations based on:\n  - User's daily target hours input
   - Identified weak areas from performance analysis
@@ -80,26 +81,32 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
   - Platform name (LeetCode/HackerRank)
   - Difficulty level with color-coded badge (Easy: green, Medium: orange, Hard: red)
   - Direct clickable link to problem on respective platform
-  - Solved/Unsolved status indicator\n- Problem filtering logic:
+  - Solved/Unsolved status indicator
+- Problem filtering logic:
   - Exclude all problems already solved correctly by the user
-  - Prioritize problems targeting identified weak areas\n  - Balance difficulty appropriate to user's current level
-- Display problems in organized card layout:
-  - Clear visual hierarchy with card-based design
+  - Prioritize problems targeting identified weak areas
+  - Balance difficulty appropriate to user's current level
+- Display problems in organized card layout:\n  - Clear visual hierarchy with card-based design
   - Solved problems marked with checkmark icon
-  - Unsolved problems highlighted for focus\n  - Hover effects and smooth transitions
-- Daily dashboard update:\n  - Show number of problems solved today vs daily target
+  - Unsolved problems highlighted for focus
+  - Hover effects and smooth transitions
+- Daily dashboard update:
+  - Show number of problems solved today vs daily target
   - Progress bar indicating daily completion percentage
   - Streak tracking for consecutive days of practice
-- Clicking any problem card opens the problem directly on the respective coding platform in a new tab\n- Refresh recommendations daily based on updated profile data and newly solved problems\n
-### 2.6 Smart Daily Schedule Generator
+- Clicking any problem card opens the problem directly on the respective coding platform in a new tab
+- Refresh recommendations daily based on updated profile data and newly solved problems
+\n### 2.6 Smart Daily Schedule Generator
 - **User Input Collection**:
-  - Prompt user: 'How many hours can you study daily?'\n  - Request coding profile URLs (LeetCode and HackerRank) if not already provided
+  - Prompt user:'How many hours can you study daily?'
+  - Request coding profile URLs (LeetCode and HackerRank) if not already provided
 - **Fetch Coding Performance Data**:
-  - Retrieve weak topics and areas needing improvement
-  - Identify strength areas and proficiency levels
-  - Determine daily target problems based on available hours\n- **AI-Driven Schedule Generation**:
+  - Retrieve weak topics and areas needing improvement\n  - Identify strength areas and proficiency levels
+  - Determine daily target problems based on available hours
+- **AI-Driven Schedule Generation**:
   - Divide available hours into time blocks:
-    - **Coding Practice**: Focus on solving unsolved problems targeting weak topics\n    - **Revision**: Review previously solved problems and strengthen concepts
+    - **Coding Practice**: Focus on solving unsolved problems targeting weak topics
+    - **Revision**: Review previously solved problems and strengthen concepts
     - **New Topics**: Explore new problem categories or advanced topics
   - Prioritization logic:
     - Weak topics and unsolved problems first
@@ -107,28 +114,25 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
     - Include direct clickable links to daily recommended problems within each time block
   - Automatically insert short breaks (5-10 minutes) between study blocks for optimal productivity
 - **Dynamic Schedule Updates**:
-  - Adjust schedule based on previous day's progress:
-    - Compare target vs completed problems
+  - Adjust schedule based on previous day's progress:\n    - Compare target vs completed problems
     - Increase or decrease problem difficulty if user consistently exceeds or falls short of targets
-  - Refresh schedule daily to reflect updated profile data and newly solved problems
+- Refresh schedule daily to reflect updated profile data and newly solved problems
   - Adapt time allocation based on user's performance trends and consistency
 - **UI Display**:
   - Timeline or card-based layout showing daily schedule
   - Each time block displays:
     - Start and End time
     - Task type (Coding Practice / Revision / New Topics / Break)
-    - Specific problem links for practice blocks\n    - Color-coded by task type (e.g., blue for Coding Practice, green for Revision, purple for New Topics, gray for Breaks)
+    - Specific problem links for practice blocks
+    - Color-coded by task type (e.g., blue for Coding Practice, green for Revision, purple for New Topics, gray for Breaks)
   - Optional checkbox for users to mark completed tasks
   - Visual progress indicator showing completed vs pending blocks
 - **Design Consistency**:
   - Maintain clean, professional design aligned with existing dashboard aesthetics
-  - Smooth animations and transitions
-  - Responsive layout for mobile and desktop
-
-### 2.7 Performance Analytics
+  - Smooth animations and transitions\n  - Responsive layout for mobile and desktop
+\n### 2.7 Performance Analytics
 - **User Profile Input**:
-  - User provides LeetCode profile URL
-  - User provides HackerRank profile URL
+  - User provides LeetCode profile URL\n  - User provides HackerRank profile URL
 - **Data Fetching and Processing**:
   - Fetch or simulate real performance data from provided profile URLs:\n    - Total problems solved correctly (excluding wrong attempts and unsolved problems)
     - Difficulty-wise breakdown: Easy, Medium, Hard solved counts
@@ -166,10 +170,56 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
   - Performance snapshot visible on main Dashboard for at-a-glance monitoring
 
 ### 2.8 Email Management Module
-- Pre-uploaded emails in the system\n- Automatic email categorization:\n  - Opportunities\n  - Coding platforms
-  - Notifications
-  - General\n- Filter, search, and priority tagging functionality
-\n### 2.9 User Profile\n- User information management\n- Coding profile URLs storage and management
+- **Email Account Connection**:
+  - User connects their email account with read-only access permission
+  - Secure OAuth authentication for email access
+  - Support for major email providers (Gmail, Outlook, Yahoo, etc.)
+  - Privacy-first approach with minimal permission scope
+- **Automatic Email Fetching**:
+  - Fetch inbox emails from connected account
+  - Retrieve email metadata: sender, subject, date, read/unread status
+  - Extract email content for classification analysis
+  - Periodic sync to keep email list updated
+- **Intelligent Email Classification**:
+  - Analyze emails using sender domain, subject keywords, and content keywords
+  - Automatically categorize emails into:
+    - **Opportunities**: Jobs, internships, hackathons, scholarships (keywords: 'internship', 'job opening', 'hackathon', 'scholarship', 'application', 'career', etc.)
+    - **Coding Platforms**: LeetCode, HackerRank, Codeforces, CodeChef notifications (sender domains: leetcode.com, hackerrank.com, etc.)
+    - **Notifications**: System alerts, updates, reminders\n    - **General**: All other emails not fitting above categories
+  - Machine learning-based classification for improved accuracy over time
+- **UI Display**:
+  - Clean, professional email interface with category tabs
+  - Tab-based navigation showing:
+    - Opportunities\n    - Coding Platforms
+    - Notifications\n    - General
+  - Unread count badge displayed on each category tab
+  - Email list showing:\n    - Sender name and email address
+    - Subject line\n    - Preview snippet of email content
+    - Date/time received
+    - Unread indicator (bold text or colored dot)
+  - Click email to view full content in modal or side panel
+- **Search and Filter Options**:
+  - Search bar for keyword-based email search across all categories
+  - Filter by:
+    - Read/Unread status
+    - Date range
+    - Sender\n  - Sort options: Date (newest/oldest), Sender, Subject\n- **Opportunity Email Highlighting**:
+  - Important opportunity emails marked with star icon or highlighted background
+  - Priority badge for urgent deadlines or high-relevance opportunities
+  - Visual distinction for new opportunities received within last 7 days
+- **Privacy and Security**:
+  - Read-only access to user's email account (no send or delete permissions)
+  - Encrypted storage of email metadata\n  - User can disconnect email account anytime
+  - Clear privacy policy and data usage disclosure
+  - No sharing of email data with third parties
+- **Seamless Integration**:
+  - Consistent design language with existing dashboard modules
+  - Smooth animations and transitions
+  - Responsive layout for mobile and desktop
+  - Quick access from sidebar navigation menu
+  - Loading states during email sync
+
+### 2.9 User Profile\n- User information management\n- Coding profile URLs storage and management
 - Skills and preferences settings
 - Daily target hours configuration
 - Profile data used for AI context and personalization
@@ -177,8 +227,7 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
 ---
 
 ## 3. Design Style\n
-### 3.1 Visual Design
-- Modern, professional startup-level interface
+### 3.1 Visual Design\n- Modern, professional startup-level interface
 - Dark and Light theme support with toggle option
 - Card-based layout with clear visual hierarchy
 - Professional icon set throughout the application
@@ -212,16 +261,20 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
 - Modular and scalable code structure
 - API-ready backend architecture
 - Integration with LeetCode and HackerRank APIs or web scraping for real profile data fetching
+- OAuth integration for secure email account connection
+- Email parsing and classification engine
 - Context-driven AI response system
 - Clean and maintainable codebase
 - Date-based opportunity classification logic with automatic status updates
 - Daily data refresh mechanism for coding profiles
 
-### 4.2 Security
-- Secure authentication and session management
+### 4.2 Security\n- Secure authentication and session management
 - Protected API endpoints\n- Data encryption for sensitive user information
 - Safe handling of external profile URLs and fetched data
 - Rate limiting for API calls to coding platforms
+- Read-only OAuth permissions for email access
+- Encrypted storage of email metadata
+- Secure handling of user email credentials
 
 ### 4.3 Integration
 - Real-time data fetching from LeetCode and HackerRank profiles
@@ -231,6 +284,9 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
 - Performance data processing and visualization
 - Real-time date comparison for opportunity status determination
 - Daily recommendation engine based on fetched profile data
+- OAuth integration with major email providers (Gmail, Outlook, Yahoo)
+- Email metadata extraction and content parsing
+- Intelligent email classification using keyword analysis and machine learning
 
 ---
 
@@ -238,10 +294,9 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
 
 1. User registers/logs in via authentication page
 2. Redirected to personalized Dashboard showing daily progress vs target
-3. Navigate to Present Opportunities module
-4. View opportunities organized in tabs (Present/Open and Upcoming/Future)
+3. Navigate to Present Opportunities module\n4. View opportunities organized in tabs (Present/Open and Upcoming/Future)
 5. See opportunities sorted by closest deadline and relevance
-6. Identify new opportunities via 'New' badge
+6. Identify new opportunities via'New' badge
 7. Click 'Apply Now' to directly open official opportunity link
 8. Input coding profile URLs (LeetCode and HackerRank) in Coding Profile Analysis section
 9. System fetches real performance data and analyzes solved problems
@@ -261,9 +316,16 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
 24. Review AI-driven insights identifying weak areas, strengths, and improvement suggestions
 25. Monitor daily streaks, consistency metrics, and target vs completed problems
 26. Track performance trends and long-term progress with dynamically updated graphs
-27. Manage opportunity-related emails in Email Management\n28. Update profile, preferences, and daily targets as needed
+27. Navigate to Email Management module
+28. Connect email account with read-only OAuth permission
+29. System fetches and automatically categorizes inbox emails into Opportunities, Coding Platforms, Notifications, and General
+30. View emails organized in category tabs with unread count badges
+31. Use search and filter options to find specific emails
+32. Identify highlighted opportunity emails with priority indicators
+33. Click emails to view full content\n34. Disconnect email account anytime for privacy control
+35. Update profile, preferences, and daily targets as needed
 \n---
 
 ## 6. Application Goal
 
-Create a production-ready platform that feels like 'A personal AI mentor that helps users discover opportunities, apply confidently, practice coding with real data-driven recommendations, manage time with intelligent scheduling, and track performance' with actual fetched data from coding platforms, intelligent problem filtering, dynamic schedule adaptation, comprehensive performance analytics with AI-driven insights, clear user flow, and impressive UX quality suitable for demonstration and judging.
+Create a production-ready platform that feels like 'A personal AI mentor that helps users discover opportunities, apply confidently, practice coding with real data-driven recommendations, manage time with intelligent scheduling, track performance, and organize emails intelligently' with actual fetched data from coding platforms, secure email integration with automatic classification, intelligent problem filtering, dynamic schedule adaptation, comprehensive performance analytics with AI-driven insights, clear user flow, and impressive UX quality suitable for demonstration and judging.
