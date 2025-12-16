@@ -1,15 +1,12 @@
-# Personal AI Mentor Web Application Requirements Document
-
+# Personal AI Mentor Web Application Requirements Document\n
 ## 1. Application Overview
 
 ### 1.1 Application Name
 Personal AI Mentor Platform
-
-### 1.2 Application Description
+\n### 1.2 Application Description
 An AI-powered full-stack web application designed to serve as a personal mentor for students and job seekers, helping them discover opportunities, practice coding, manage schedules, and track performance progress.
 
-### 1.3 Target Users
-Students and job seekers looking for internships, jobs, hackathons, and scholarships while improving their coding skills and productivity.
+### 1.3 Target Users\nStudents and job seekers looking for internships, jobs, hackathons, and scholarships while improving their coding skills and productivity.
 \n---
 
 ## 2. Core Functional Modules\n
@@ -62,55 +59,73 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
   - HackerRank profile URL
 - Fetch real performance data from platforms:
   - Total problems solved correctly
-  - Difficulty-wise breakdown (Easy/Medium/Hard)
-  - Exclude wrong attempts and unsolved problems from analysis
+  - Difficulty-wise breakdown (Easy/Medium/Hard)\n  - Exclude wrong attempts and unsolved problems from analysis
   - Practice consistency metrics
 - Analyze and display performance insights:
   - Identify weak areas based on difficulty distribution and topic coverage
   - Highlight strengths and areas of proficiency
   - Calculate problem-solving patterns and consistency
   - Track progress over time
-- Store fetched data for daily recommendation generation
-
-### 2.5 Coding Practice Module\n- Fetch and analyze real user data from provided profile URLs (LeetCode and HackerRank)
+- Store fetched data for daily recommendation generation\n
+### 2.5 Coding Practice Module
+- Fetch and analyze real user data from provided profile URLs (LeetCode and HackerRank)
 - Generate personalized daily problem recommendations based on:
   - User's daily target hours input
   - Identified weak areas from performance analysis
-  - Current skill level and difficulty progression
-  - Problems not yet solved by the user
+  - Current skill level and difficulty progression\n  - Problems not yet solved by the user
 - Each recommended problem includes:
-  - Problem title
-  - Platform name (LeetCode/HackerRank)
-  - Difficulty level with color-coded badge (Easy: green, Medium: orange, Hard: red)
-  - Direct clickable link to problem on respective platform
+  - Problem title\n  - Platform name (LeetCode/HackerRank)\n  - Difficulty level with color-coded badge (Easy: green, Medium: orange, Hard: red)\n  - Direct clickable link to problem on respective platform
   - Solved/Unsolved status indicator
 - Problem filtering logic:
   - Exclude all problems already solved correctly by the user
   - Prioritize problems targeting identified weak areas
   - Balance difficulty appropriate to user's current level
-- Display problems in organized card layout:\n  - Clear visual hierarchy with card-based design
+- Display problems in organized card layout:
+  - Clear visual hierarchy with card-based design
   - Solved problems marked with checkmark icon
   - Unsolved problems highlighted for focus
   - Hover effects and smooth transitions
 - Daily dashboard update:
   - Show number of problems solved today vs daily target
-  - Progress bar indicating daily completion percentage
-  - Streak tracking for consecutive days of practice
+  - Progress bar indicating daily completion percentage\n  - Streak tracking for consecutive days of practice
 - Clicking any problem card opens the problem directly on the respective coding platform in a new tab
 - Refresh recommendations daily based on updated profile data and newly solved problems
 
-### 2.6 Smart Daily Schedule Generator\n- Prompt user: 'How many hours can you study daily?'
-- Generate personalized daily schedule based on:
-  - Available study hours
-  - Coding performance analysis from real profile data
-  - Weak areas identified from fetched performance metrics
-  - Daily problem recommendations\n  - User goals and priorities
-- Schedule includes:\n  - Time blocks for coding practice targeting weak areas
-  - Specific recommended problems to solve during each block
-  - Revision sessions\n  - Break intervals for optimal productivity
-- Display in timeline or calendar-style UI
-
-### 2.7 Performance Analytics\n- AI-driven analytics dashboard featuring:
+### 2.6 Smart Daily Schedule Generator
+- **User Input Collection**:
+  - Prompt user: 'How many hours can you study daily?'
+  - Request coding profile URLs (LeetCode and HackerRank) if not already provided
+- **Fetch Coding Performance Data**:
+  - Retrieve weak topics and areas needing improvement
+  - Identify strength areas and proficiency levels
+  - Determine daily target problems based on available hours
+- **AI-Driven Schedule Generation**:
+  - Divide available hours into time blocks:\n    - **Coding Practice**: Focus on solving unsolved problems targeting weak topics
+    - **Revision**: Review previously solved problems and strengthen concepts
+    - **New Topics**: Explore new problem categories or advanced topics
+  - Prioritization logic:
+    - Weak topics and unsolved problems first
+    - Balance difficulty progression throughout the day
+    - Include direct clickable links to daily recommended problems within each time block
+  - Automatically insert short breaks (5-10 minutes) between study blocks for optimal productivity
+- **Dynamic Schedule Updates**:
+  - Adjust schedule based on previous day's progress:\n    - Compare target vs completed problems
+    - Increase or decrease problem difficulty if user consistently exceeds or falls short of targets
+  - Refresh schedule daily to reflect updated profile data and newly solved problems
+  - Adapt time allocation based on user's performance trends and consistency
+- **UI Display**:
+  - Timeline or card-based layout showing daily schedule
+  - Each time block displays:
+    - Start and End time
+    - Task type (Coding Practice / Revision / New Topics / Break)
+    - Specific problem links for practice blocks
+    - Color-coded by task type (e.g., blue for Coding Practice, green for Revision, purple for New Topics, gray for Breaks)
+  - Optional checkbox for users to mark completed tasks
+  - Visual progress indicator showing completed vs pending blocks
+- **Design Consistency**:
+  - Maintain clean, professional design aligned with existing dashboard aesthetics
+  - Smooth animations and transitions\n  - Responsive layout for mobile and desktop\n\n### 2.7 Performance Analytics
+- AI-driven analytics dashboard featuring:
   - Line graph: daily progress tracking based on real coding practice data
   - Bar chart: platform-wise performance comparison (LeetCode vs HackerRank)
   - Pie chart: difficulty distribution of solved problems and time usage breakdown
@@ -135,8 +150,7 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 - Skills and preferences settings\n- Daily target hours configuration
 - Profile data used for AI context and personalization
 
----
-\n## 3. Design Style\n
+---\n\n## 3. Design Style\n
 ### 3.1 Visual Design
 - Modern, professional startup-level interface
 - Dark and Light theme support with toggle option
@@ -147,37 +161,35 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 
 ### 3.2 Color Scheme
 - Primary color: Deep blue (#2563EB) for trust and professionalism
-- Secondary color: Vibrant purple (#7C3AED) for AI and innovation elements\n- Accent color: Emerald green (#10B981) for success states and progress indicators
+- Secondary color: Vibrant purple (#7C3AED) for AI and innovation elements
+- Accent color: Emerald green (#10B981) for success states and progress indicators
 - Difficulty colors: Green (#10B981) for Easy, Orange (#F59E0B) for Medium, Red (#EF4444) for Hard
 - Neutral grays for backgrounds and text hierarchy
-\n### 3.3 Layout and Typography
-- Responsive design supporting mobile and desktop viewports
-- Clean spacing with consistent padding and margins
+
+### 3.3 Layout and Typography
+- Responsive design supporting mobile and desktop viewports\n- Clean spacing with consistent padding and margins
 - Professional sans-serif typography (Inter or similar)
 - Clear visual separation between content sections
 - IIT/hackathon-quality visual presentation
 
-### 3.4 Interactive Elements
-- Smooth hover effects on buttons and cards
+### 3.4 Interactive Elements\n- Smooth hover effects on buttons and cards
 - Loading states with elegant animations during data fetching
 - Micro-interactions for user feedback
 - Clear visual indicators for clickable problem links
 - Solved/unsolved status marks with icon animations
 
----
-\n## 4. Technical Requirements\n
+---\n
+## 4. Technical Requirements
+
 ### 4.1 Architecture
-- Modular and scalable code structure
-- API-ready backend architecture
-- Integration with LeetCode and HackerRank APIs or web scraping for real profile data fetching
+- Modular and scalable code structure\n- API-ready backend architecture\n- Integration with LeetCode and HackerRank APIs or web scraping for real profile data fetching
 - Context-driven AI response system
 - Clean and maintainable codebase
 - Date-based opportunity classification logic with automatic status updates
 - Daily data refresh mechanism for coding profiles
 
 ### 4.2 Security
-- Secure authentication and session management
-- Protected API endpoints
+- Secure authentication and session management\n- Protected API endpoints
 - Data encryption for sensitive user information
 - Safe handling of external profile URLs and fetched data
 - Rate limiting for API calls to coding platforms
@@ -190,15 +202,13 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 - Performance data processing and visualization
 - Real-time date comparison for opportunity status determination
 - Daily recommendation engine based on fetched profile data
-
----
+\n---
 
 ## 5. User Experience Flow
-
-1. User registers/logs in via authentication page\n2. Redirected to personalized Dashboard showing daily progress vs target
+\n1. User registers/logs in via authentication page
+2. Redirected to personalized Dashboard showing daily progress vs target
 3. Navigate to Present Opportunities module
-4. View opportunities organized in tabs (Present/Open and Upcoming/Future)
-5. See opportunities sorted by closest deadline and relevance
+4. View opportunities organized in tabs (Present/Open and Upcoming/Future)\n5. See opportunities sorted by closest deadline and relevance
 6. Identify new opportunities via 'New' badge
 7. Click 'Apply Now' to directly open official opportunity link
 8. Input coding profile URLs (LeetCode and HackerRank) in Coding Profile Analysis section
@@ -206,14 +216,19 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 10. View performance insights showing strengths and identified weak areas
 11. Navigate to Coding Practice module to view personalized daily problem recommendations
 12. See problems filtered to exclude already solved ones, with difficulty color codes
-13. Click problem cards to practice directly on coding platforms
-14. Track daily progress with solved/unsolved indicators and target achievement
-15. Input daily available hours in Smart Schedule module\n16. Generate personalized schedule targeting weak areas with specific problem recommendations
-17. Track progress in Performance Analytics with updated graphs reflecting real data
-18. Monitor daily streaks and consistency metrics
-19. Manage opportunity-related emails in Email Management\n20. Update profile, preferences, and daily targets as needed\n
+13. Click problem cards to practice directly on coding platforms\n14. Track daily progress with solved/unsolved indicators and target achievement\n15. Input daily available hours in Smart Schedule module
+16. System fetches coding performance data (weak topics, strengths, daily targets)
+17. Generate AI-driven personalized schedule with time blocks for Coding Practice, Revision, and New Topics
+18. View schedule in timeline/card layout with start-end times, task types, and direct problem links
+19. Schedule prioritizes weak topics and unsolved problems, with automatic breaks included
+20. Mark completed tasks with optional checkboxes
+21. Schedule dynamically updates next day based on previous day's progress and target achievement
+22. Track progress in Performance Analytics with updated graphs reflecting real data
+23. Monitor daily streaks and consistency metrics
+24. Manage opportunity-related emails in Email Management
+25. Update profile, preferences, and daily targets as needed\n
 ---
 
 ## 6. Application Goal
 
-Create a production-ready platform that feels like 'A personal AI mentor that helps users discover opportunities, apply confidently, practice coding with real data-driven recommendations, manage time, and track performance' with actual fetched data from coding platforms, intelligent problem filtering, clear user flow, and impressive UX quality suitable for demonstration and judging.
+Create a production-ready platform that feels like 'A personal AI mentor that helps users discover opportunities, apply confidently, practice coding with real data-driven recommendations, manage time with intelligent scheduling, and track performance' with actual fetched data from coding platforms, intelligent problem filtering, dynamic schedule adaptation, clear user flow, and impressive UX quality suitable for demonstration and judging.

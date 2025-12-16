@@ -62,20 +62,36 @@ export interface CodingProfile {
   created_at: string;
 }
 
+export interface ScheduleProblem {
+  title: string;
+  platform: string;
+  difficulty: string;
+  url: string;
+  topic: string;
+  completed?: boolean;
+}
+
+export interface ScheduleBlock {
+  start_time: string;
+  end_time: string;
+  task_type: 'coding' | 'revision' | 'new_topics' | 'break';
+  topic?: string;
+  problems?: ScheduleProblem[];
+  completed?: boolean;
+  description?: string;
+}
+
 export interface Schedule {
   id: string;
   user_id: string;
   date: string;
-  available_hours: number;
+  daily_hours: number;
   schedule_blocks: ScheduleBlock[];
+  target_problems: number;
+  completed_problems: number;
+  last_generated: string | null;
+  preferences: Record<string, any> | null;
   created_at: string;
-}
-
-export interface ScheduleBlock {
-  time: string;
-  activity: string;
-  duration: number;
-  type: 'coding' | 'revision' | 'practice' | 'break';
 }
 
 export interface Email {
