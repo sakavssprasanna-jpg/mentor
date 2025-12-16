@@ -35,6 +35,16 @@ export interface Opportunity {
   created_at: string;
 }
 
+export interface SolvedProblem {
+  title: string;
+  titleSlug?: string;
+  platform: string;
+  url: string;
+  timestamp?: string;
+  difficulty?: string;
+  topics?: string[];
+}
+
 export interface CodingProfile {
   id: string;
   user_id: string;
@@ -46,6 +56,8 @@ export interface CodingProfile {
   hard_solved: number;
   strengths: string[] | null;
   weaknesses: string[] | null;
+  solved_problems: SolvedProblem[] | null;
+  sync_status: string | null;
   last_synced: string | null;
   created_at: string;
 }

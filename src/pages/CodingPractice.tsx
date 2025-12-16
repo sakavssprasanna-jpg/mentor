@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { codingProfilesApi } from '@/db/api';
+import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Code2, Plus, TrendingUp, Target, AlertCircle, Trash2, ExternalLink, Lightbulb } from 'lucide-react';
+import { Code2, Plus, TrendingUp, Target, AlertCircle, Trash2, ExternalLink, Lightbulb, RefreshCw, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CodingProfile } from '@/types';
 
@@ -19,6 +20,7 @@ interface RecommendedProblem {
   difficulty: 'Easy' | 'Medium' | 'Hard';
   topic: string;
   url: string;
+  isSolved?: boolean;
 }
 
 export default function CodingPractice() {
@@ -29,6 +31,7 @@ export default function CodingPractice() {
   const [platform, setPlatform] = useState('');
   const [profileUrl, setProfileUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [syncingProfiles, setSyncingProfiles] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     loadProfiles();
@@ -46,6 +49,50 @@ export default function CodingPractice() {
     }
   };
 
+  const handleSyncProfile = async (codingProfile: CodingProfile) => {
+    if (codingProfile.platform.toLowerCase() !== 'leetcode') {
+      toast.error('Only LeetCode profiles can be synced at this time');
+      return;
+    }
+
+    setSyncingProfiles(prev => new Set(prev).add(codingProfile.id));
+    
+    try {
+      // Update status to syncing
+      await codingProfilesApi.update(codingProfile.id, { sync_status: 'syncing' });
+      
+      const { data, error } = await supabase.functions.invoke('fetch-leetcode-stats', {
+        body: JSON.stringify({
+          profileUrl: codingProfile.profile_url,
+          profileId: codingProfile.id
+        })
+      });
+
+      if (error) {
+        const errorMsg = await error?.context?.text();
+        console.error('Edge function error in fetch-leetcode-stats:', errorMsg);
+        throw new Error(errorMsg || 'Failed to sync profile');
+      }
+
+      if (data?.success) {
+        toast.success(`Profile synced! Found ${data.data.totalSolved} solved problems`);
+        await loadProfiles();
+      } else {
+        throw new Error(data?.error || 'Failed to sync profile');
+      }
+    } catch (error: any) {
+      console.error('Sync error:', error);
+      toast.error(error.message || 'Failed to sync profile');
+      await codingProfilesApi.update(codingProfile.id, { sync_status: 'error' });
+    } finally {
+      setSyncingProfiles(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(codingProfile.id);
+        return newSet;
+      });
+    }
+  };
+
   const handleAddProfile = async () => {
     if (!profile?.id || !platform || !profileUrl) {
       toast.error('Please fill in all fields');
@@ -54,25 +101,32 @@ export default function CodingPractice() {
 
     setSubmitting(true);
     try {
-      const mockData = {
+      const newProfile = {
         user_id: profile.id,
         platform,
         profile_url: profileUrl,
-        total_solved: Math.floor(Math.random() * 500) + 100,
-        easy_solved: Math.floor(Math.random() * 200) + 50,
-        medium_solved: Math.floor(Math.random() * 200) + 30,
-        hard_solved: Math.floor(Math.random() * 100) + 10,
-        strengths: ['Arrays', 'Dynamic Programming', 'Trees'],
-        weaknesses: ['Graph Algorithms', 'Backtracking'],
-        last_synced: new Date().toISOString(),
+        total_solved: 0,
+        easy_solved: 0,
+        medium_solved: 0,
+        hard_solved: 0,
+        strengths: [],
+        weaknesses: [],
+        sync_status: 'pending',
+        solved_problems: [],
+        last_synced: null,
       };
 
-      await codingProfilesApi.create(mockData);
-      toast.success('Profile added successfully!');
+      const created = await codingProfilesApi.create(newProfile);
+      toast.success('Profile added! Click "Sync Profile" to fetch your data');
       setDialogOpen(false);
       setPlatform('');
       setProfileUrl('');
-      loadProfiles();
+      await loadProfiles();
+      
+      // Auto-sync if LeetCode
+      if (platform.toLowerCase() === 'leetcode' && created) {
+        setTimeout(() => handleSyncProfile(created as CodingProfile), 500);
+      }
     } catch (error: any) {
       toast.error(error.message || 'Failed to add profile');
     } finally {
@@ -93,6 +147,16 @@ export default function CodingPractice() {
   const generateRecommendedProblems = (): RecommendedProblem[] => {
     if (codingProfiles.length === 0) return [];
 
+    // Get all solved problem titles from all profiles
+    const solvedTitles = new Set<string>();
+    codingProfiles.forEach(profile => {
+      if (profile.solved_problems && Array.isArray(profile.solved_problems)) {
+        profile.solved_problems.forEach(problem => {
+          solvedTitles.add(problem.title.toLowerCase());
+        });
+      }
+    });
+
     const allWeaknesses = codingProfiles.flatMap((p) => p.weaknesses || []);
     const uniqueWeaknesses = [...new Set(allWeaknesses)];
 
@@ -112,6 +176,13 @@ export default function CodingPractice() {
           topic: 'Graph Algorithms',
           url: 'https://leetcode.com/problems/clone-graph/',
         },
+        {
+          title: 'Course Schedule',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Graph Algorithms',
+          url: 'https://leetcode.com/problems/course-schedule/',
+        },
       ],
       'Backtracking': [
         {
@@ -127,6 +198,13 @@ export default function CodingPractice() {
           difficulty: 'Medium',
           topic: 'Backtracking',
           url: 'https://leetcode.com/problems/combination-sum/',
+        },
+        {
+          title: 'Subsets',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Backtracking',
+          url: 'https://leetcode.com/problems/subsets/',
         },
       ],
       'Dynamic Programming': [
@@ -144,6 +222,13 @@ export default function CodingPractice() {
           topic: 'Dynamic Programming',
           url: 'https://leetcode.com/problems/coin-change/',
         },
+        {
+          title: 'Longest Increasing Subsequence',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Dynamic Programming',
+          url: 'https://leetcode.com/problems/longest-increasing-subsequence/',
+        },
       ],
       'Trees': [
         {
@@ -159,6 +244,13 @@ export default function CodingPractice() {
           difficulty: 'Medium',
           topic: 'Trees',
           url: 'https://leetcode.com/problems/validate-binary-search-tree/',
+        },
+        {
+          title: 'Binary Tree Level Order Traversal',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Trees',
+          url: 'https://leetcode.com/problems/binary-tree-level-order-traversal/',
         },
       ],
       'Linked Lists': [
@@ -176,43 +268,93 @@ export default function CodingPractice() {
           topic: 'Linked Lists',
           url: 'https://leetcode.com/problems/merge-two-sorted-lists/',
         },
+        {
+          title: 'Linked List Cycle',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Linked Lists',
+          url: 'https://leetcode.com/problems/linked-list-cycle/',
+        },
       ],
-    };
-
-    const recommendations: RecommendedProblem[] = [];
-    uniqueWeaknesses.forEach((weakness) => {
-      const problems = problemDatabase[weakness];
-      if (problems) {
-        recommendations.push(...problems);
-      }
-    });
-
-    if (recommendations.length === 0) {
-      return [
+      'Array': [
         {
           title: 'Two Sum',
           platform: 'LeetCode',
           difficulty: 'Easy',
-          topic: 'Arrays',
+          topic: 'Array',
           url: 'https://leetcode.com/problems/two-sum/',
-        },
-        {
-          title: 'Valid Parentheses',
-          platform: 'LeetCode',
-          difficulty: 'Easy',
-          topic: 'Stack',
-          url: 'https://leetcode.com/problems/valid-parentheses/',
         },
         {
           title: 'Best Time to Buy and Sell Stock',
           platform: 'LeetCode',
           difficulty: 'Easy',
-          topic: 'Arrays',
+          topic: 'Array',
           url: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/',
         },
+        {
+          title: 'Contains Duplicate',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Array',
+          url: 'https://leetcode.com/problems/contains-duplicate/',
+        },
+      ],
+      'String': [
+        {
+          title: 'Valid Anagram',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'String',
+          url: 'https://leetcode.com/problems/valid-anagram/',
+        },
+        {
+          title: 'Valid Parentheses',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'String',
+          url: 'https://leetcode.com/problems/valid-parentheses/',
+        },
+        {
+          title: 'Longest Substring Without Repeating Characters',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'String',
+          url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/',
+        },
+      ],
+    };
+
+    const recommendations: RecommendedProblem[] = [];
+    
+    // Add problems from weak areas
+    uniqueWeaknesses.forEach((weakness) => {
+      const problems = problemDatabase[weakness];
+      if (problems) {
+        problems.forEach(problem => {
+          const isSolved = solvedTitles.has(problem.title.toLowerCase());
+          if (!isSolved) {
+            recommendations.push({ ...problem, isSolved: false });
+          }
+        });
+      }
+    });
+
+    // If no recommendations from weaknesses, add general problems
+    if (recommendations.length === 0) {
+      const generalProblems = [
+        ...problemDatabase['Array'],
+        ...problemDatabase['String'],
       ];
+      
+      generalProblems.forEach(problem => {
+        const isSolved = solvedTitles.has(problem.title.toLowerCase());
+        if (!isSolved) {
+          recommendations.push({ ...problem, isSolved: false });
+        }
+      });
     }
 
+    // Limit to 6 recommendations
     return recommendations.slice(0, 6);
   };
 
@@ -330,30 +472,59 @@ export default function CodingPractice() {
       )}
 
       <div className="grid gap-6 grid-cols-1 xl:grid-cols-2">
-        {codingProfiles.map((codingProfile) => (
-          <Card key={codingProfile.id} className="hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Code2 className="h-5 w-5 text-primary" />
+        {codingProfiles.map((codingProfile) => {
+          const isSyncing = syncingProfiles.has(codingProfile.id);
+          const syncStatus = codingProfile.sync_status || 'pending';
+          
+          return (
+            <Card key={codingProfile.id} className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Code2 className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <CardTitle className="flex items-center gap-2">
+                        {codingProfile.platform}
+                        {syncStatus === 'success' && (
+                          <CheckCircle2 className="h-4 w-4 text-accent" />
+                        )}
+                        {syncStatus === 'error' && (
+                          <XCircle className="h-4 w-4 text-destructive" />
+                        )}
+                        {syncStatus === 'pending' && (
+                          <Clock className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </CardTitle>
+                      <CardDescription className="mt-1">
+                        {codingProfile.last_synced 
+                          ? `Last synced: ${new Date(codingProfile.last_synced).toLocaleDateString()}`
+                          : 'Not synced yet'}
+                      </CardDescription>
+                    </div>
                   </div>
-                  <div>
-                    <CardTitle>{codingProfile.platform}</CardTitle>
-                    <CardDescription className="mt-1">
-                      Last synced: {new Date(codingProfile.last_synced || '').toLocaleDateString()}
-                    </CardDescription>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleSyncProfile(codingProfile)}
+                      disabled={isSyncing || codingProfile.platform.toLowerCase() !== 'leetcode'}
+                      className="gap-2"
+                    >
+                      <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                      {isSyncing ? 'Syncing...' : 'Sync'}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDeleteProfile(codingProfile.id)}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDeleteProfile(codingProfile.id)}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
-              </div>
-            </CardHeader>
+              </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-4 gap-2 text-center">
                 <div className="p-3 rounded-lg bg-muted">
@@ -419,7 +590,8 @@ export default function CodingPractice() {
               </div>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
 
       {codingProfiles.length === 0 && !loading && (
@@ -443,10 +615,10 @@ export default function CodingPractice() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Lightbulb className="h-5 w-5 text-primary" />
-              <CardTitle>Recommended Problems</CardTitle>
+              <CardTitle>Recommended Problems for You</CardTitle>
             </div>
             <CardDescription>
-              Based on your weak areas, practice these problems to improve
+              Based on your weak areas, practice these problems to improve. All problems shown are unsolved.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -454,21 +626,28 @@ export default function CodingPractice() {
               {recommendedProblems.map((problem, index) => (
                 <Card
                   key={index}
-                  className="hover:shadow-md transition-all hover:border-primary/40 cursor-pointer"
+                  className="hover:shadow-md transition-all hover:border-primary/40 cursor-pointer group"
                   onClick={() => window.open(problem.url, '_blank', 'noopener,noreferrer')}
                 >
                   <CardContent className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-semibold text-sm line-clamp-2">{problem.title}</h4>
-                      <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <h4 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors">
+                        {problem.title}
+                      </h4>
+                      <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0 group-hover:text-primary transition-colors" />
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <Badge variant="outline" className="text-xs">
                         {problem.platform}
                       </Badge>
                       <Badge variant="outline" className={`text-xs ${getDifficultyColor(problem.difficulty)}`}>
                         {problem.difficulty}
                       </Badge>
+                      {!problem.isSolved && (
+                        <Badge variant="outline" className="text-xs bg-muted">
+                          Unsolved
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Target className="h-3 w-3" />
