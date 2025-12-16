@@ -1,24 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
 import { opportunitiesApi } from '@/db/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { Briefcase, Calendar, Building2, ExternalLink, X } from 'lucide-react';
-import AIChatbot from '@/components/features/AIChatbot';
-import type { Opportunity, OpportunityContext } from '@/types';
+import { Briefcase, Calendar, Building2, ExternalLink } from 'lucide-react';
+import type { Opportunity } from '@/types';
 
 export default function Opportunities() {
-  const { profile } = useAuth();
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedType, setSelectedType] = useState<string>('all');
-  const [splitScreenOpen, setSplitScreenOpen] = useState(false);
-  const [selectedOpportunity, setSelectedOpportunity] = useState<Opportunity | null>(null);
 
   useEffect(() => {
     loadOpportunities();
@@ -41,20 +34,9 @@ export default function Opportunities() {
       : opportunities.filter((opp) => opp.type === selectedType);
 
   const handleApplyClick = (opportunity: Opportunity) => {
-    setSelectedOpportunity(opportunity);
-    setSplitScreenOpen(true);
-  };
-
-  const getOpportunityContext = (opportunity: Opportunity): OpportunityContext => {
-    return {
-      title: opportunity.title,
-      organization: opportunity.organization,
-      deadline: opportunity.deadline,
-      description: opportunity.description || '',
-      requirements: opportunity.requirements || [],
-      userSkills: profile?.skills || [],
-      userProfile: profile?.full_name || 'User',
-    };
+    if (opportunity.application_url) {
+      window.open(opportunity.application_url, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const getTypeColor = (type: string) => {
@@ -150,7 +132,7 @@ export default function Opportunities() {
                       className="w-full gap-2"
                       onClick={() => handleApplyClick(opportunity)}
                     >
-                      <Briefcase className="h-4 w-4" />
+                      <ExternalLink className="h-4 w-4" />
                       Apply Now
                     </Button>
                   </CardContent>
@@ -167,45 +149,6 @@ export default function Opportunities() {
           )}
         </TabsContent>
       </Tabs>
-
-      <Dialog open={splitScreenOpen} onOpenChange={setSplitScreenOpen}>
-        <DialogContent className="max-w-[95vw] h-[90vh] p-0">
-          <div className="flex items-center justify-between p-4 border-b border-border">
-            <h2 className="text-lg font-semibold">Apply: {selectedOpportunity?.title}</h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSplitScreenOpen(false)}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          <ResizablePanelGroup direction="horizontal" className="flex-1">
-            <ResizablePanel defaultSize={60} minSize={30}>
-              <div className="h-full flex flex-col">
-                <div className="p-4 border-b border-border bg-muted/30">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <ExternalLink className="h-4 w-4" />
-                    <span>Application Website</span>
-                  </div>
-                </div>
-                <iframe
-                  src={selectedOpportunity?.application_url || 'about:blank'}
-                  className="flex-1 w-full border-0"
-                  title="Application Website"
-                  sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
-                />
-              </div>
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={40} minSize={25}>
-              {selectedOpportunity && (
-                <AIChatbot context={getOpportunityContext(selectedOpportunity)} />
-              )}
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

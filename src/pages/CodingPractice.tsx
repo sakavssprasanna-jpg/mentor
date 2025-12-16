@@ -9,9 +9,17 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Code2, Plus, TrendingUp, Target, AlertCircle, Trash2 } from 'lucide-react';
+import { Code2, Plus, TrendingUp, Target, AlertCircle, Trash2, ExternalLink, Lightbulb } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CodingProfile } from '@/types';
+
+interface RecommendedProblem {
+  title: string;
+  platform: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  topic: string;
+  url: string;
+}
 
 export default function CodingPractice() {
   const { profile } = useAuth();
@@ -82,10 +90,147 @@ export default function CodingPractice() {
     }
   };
 
+  const generateRecommendedProblems = (): RecommendedProblem[] => {
+    if (codingProfiles.length === 0) return [];
+
+    const allWeaknesses = codingProfiles.flatMap((p) => p.weaknesses || []);
+    const uniqueWeaknesses = [...new Set(allWeaknesses)];
+
+    const problemDatabase: Record<string, RecommendedProblem[]> = {
+      'Graph Algorithms': [
+        {
+          title: 'Number of Islands',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Graph Algorithms',
+          url: 'https://leetcode.com/problems/number-of-islands/',
+        },
+        {
+          title: 'Clone Graph',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Graph Algorithms',
+          url: 'https://leetcode.com/problems/clone-graph/',
+        },
+      ],
+      'Backtracking': [
+        {
+          title: 'Permutations',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Backtracking',
+          url: 'https://leetcode.com/problems/permutations/',
+        },
+        {
+          title: 'Combination Sum',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Backtracking',
+          url: 'https://leetcode.com/problems/combination-sum/',
+        },
+      ],
+      'Dynamic Programming': [
+        {
+          title: 'Climbing Stairs',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Dynamic Programming',
+          url: 'https://leetcode.com/problems/climbing-stairs/',
+        },
+        {
+          title: 'Coin Change',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Dynamic Programming',
+          url: 'https://leetcode.com/problems/coin-change/',
+        },
+      ],
+      'Trees': [
+        {
+          title: 'Binary Tree Inorder Traversal',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Trees',
+          url: 'https://leetcode.com/problems/binary-tree-inorder-traversal/',
+        },
+        {
+          title: 'Validate Binary Search Tree',
+          platform: 'LeetCode',
+          difficulty: 'Medium',
+          topic: 'Trees',
+          url: 'https://leetcode.com/problems/validate-binary-search-tree/',
+        },
+      ],
+      'Linked Lists': [
+        {
+          title: 'Reverse Linked List',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Linked Lists',
+          url: 'https://leetcode.com/problems/reverse-linked-list/',
+        },
+        {
+          title: 'Merge Two Sorted Lists',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Linked Lists',
+          url: 'https://leetcode.com/problems/merge-two-sorted-lists/',
+        },
+      ],
+    };
+
+    const recommendations: RecommendedProblem[] = [];
+    uniqueWeaknesses.forEach((weakness) => {
+      const problems = problemDatabase[weakness];
+      if (problems) {
+        recommendations.push(...problems);
+      }
+    });
+
+    if (recommendations.length === 0) {
+      return [
+        {
+          title: 'Two Sum',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Arrays',
+          url: 'https://leetcode.com/problems/two-sum/',
+        },
+        {
+          title: 'Valid Parentheses',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Stack',
+          url: 'https://leetcode.com/problems/valid-parentheses/',
+        },
+        {
+          title: 'Best Time to Buy and Sell Stock',
+          platform: 'LeetCode',
+          difficulty: 'Easy',
+          topic: 'Arrays',
+          url: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/',
+        },
+      ];
+    }
+
+    return recommendations.slice(0, 6);
+  };
+
+  const recommendedProblems = generateRecommendedProblems();
+
   const totalSolved = codingProfiles.reduce((sum, p) => sum + p.total_solved, 0);
   const totalEasy = codingProfiles.reduce((sum, p) => sum + p.easy_solved, 0);
   const totalMedium = codingProfiles.reduce((sum, p) => sum + p.medium_solved, 0);
   const totalHard = codingProfiles.reduce((sum, p) => sum + p.hard_solved, 0);
+
+  const getDifficultyColor = (difficulty: string) => {
+    const colors: Record<string, string> = {
+      Easy: 'bg-accent/10 text-accent border-accent/20',
+      Medium: 'bg-chart-4/10 text-chart-4 border-chart-4/20',
+      Hard: 'bg-destructive/10 text-destructive border-destructive/20',
+    };
+    return colors[difficulty] || 'bg-muted';
+  };
 
   return (
     <div className="p-6 xl:p-8 space-y-6">
@@ -289,6 +434,50 @@ export default function CodingPractice() {
               <Plus className="h-4 w-4" />
               Add Your First Profile
             </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {recommendedProblems.length > 0 && (
+        <Card className="border-primary/20">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Lightbulb className="h-5 w-5 text-primary" />
+              <CardTitle>Recommended Problems</CardTitle>
+            </div>
+            <CardDescription>
+              Based on your weak areas, practice these problems to improve
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+              {recommendedProblems.map((problem, index) => (
+                <Card
+                  key={index}
+                  className="hover:shadow-md transition-all hover:border-primary/40 cursor-pointer"
+                  onClick={() => window.open(problem.url, '_blank', 'noopener,noreferrer')}
+                >
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="font-semibold text-sm line-clamp-2">{problem.title}</h4>
+                      <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-xs">
+                        {problem.platform}
+                      </Badge>
+                      <Badge variant="outline" className={`text-xs ${getDifficultyColor(problem.difficulty)}`}>
+                        {problem.difficulty}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Target className="h-3 w-3" />
+                      <span>{problem.topic}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </CardContent>
         </Card>
       )}

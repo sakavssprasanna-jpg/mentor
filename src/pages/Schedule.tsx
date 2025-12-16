@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { schedulesApi } from '@/db/api';
+import { schedulesApi, codingProfilesApi } from '@/db/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,17 +49,23 @@ export default function SchedulePage() {
 
     setGenerating(true);
     try {
+      // Fetch coding profiles to identify weak areas
+      const codingProfiles = await codingProfilesApi.getByUserId(profile.id);
+      const allWeaknesses = codingProfiles.flatMap((p) => p.weaknesses || []);
+      const primaryWeakness = allWeaknesses[0] || 'Data Structures';
+
       const blocks: ScheduleBlock[] = [];
       const hourBlocks = Math.floor(hours);
       let currentTime = 9;
 
+      // Generate activities based on weak areas
       const activities = [
-        { type: 'coding' as const, activity: 'Solve 2-3 LeetCode Problems', duration: 90 },
-        { type: 'revision' as const, activity: 'Review Data Structures', duration: 60 },
-        { type: 'practice' as const, activity: 'Practice System Design', duration: 60 },
+        { type: 'coding' as const, activity: `Practice ${primaryWeakness} Problems`, duration: 90 },
+        { type: 'revision' as const, activity: `Review ${primaryWeakness} Concepts`, duration: 60 },
+        { type: 'practice' as const, activity: 'Solve Medium Difficulty Problems', duration: 60 },
         { type: 'break' as const, activity: 'Break & Refresh', duration: 15 },
-        { type: 'coding' as const, activity: 'Work on Personal Project', duration: 90 },
-        { type: 'revision' as const, activity: 'Review Algorithms', duration: 60 },
+        { type: 'coding' as const, activity: 'Work on Weak Areas', duration: 90 },
+        { type: 'revision' as const, activity: 'Review Problem-Solving Patterns', duration: 60 },
       ];
 
       let totalMinutes = hours * 60;

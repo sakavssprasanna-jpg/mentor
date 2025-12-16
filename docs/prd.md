@@ -10,11 +10,9 @@ An AI-powered full-stack web application designed to serve as a personal mentor 
 
 ### 1.3 Target Users
 Students and job seekers looking for internships, jobs, hackathons, and scholarships while improving their coding skills and productivity.
+\n---
 
----
-
-## 2. Core Functional Modules
-
+## 2. Core Functional Modules\n
 ### 2.1 Authentication System
 - Secure user registration and login using email and password
 - Clean, minimal, and professional authentication UI
@@ -22,17 +20,15 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 - Secure session management and user state persistence
 
 ### 2.2 Dashboard
-- Personalized welcome message displaying user name
-- Today's focus summary section
-- Performance snapshot overview
-- Sidebar navigation menu including:\n  - Dashboard
+- Personalized welcome message displaying user name\n- Today's focus summary section\n- Performance snapshot overview
+- Sidebar navigation menu including:
+  - Dashboard
   - Present Opportunities
   - Coding Practice
   - Smart Schedule
   - Performance Analytics
   - Emails
-  - Profile
-- Card-based layout with icons and smooth animations
+  - Profile\n- Card-based layout with icons and smooth animations
 
 ### 2.3 Present Opportunities Module\n- Display current opportunities including internships, jobs, hackathons, and scholarships
 - Each opportunity card contains:
@@ -41,81 +37,74 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
   - Application deadline
   - Brief description
   - 'Apply Now' button
-\n#### 2.3.1 Split-Screen Apply Experience (Core Feature)
-When user clicks 'Apply Now' button:
-- Screen smoothly splits into two sections with animation
-- Left section (60% width): Load official application website via secure iframe/webview
-- Right section (40% width): Open custom AI chatbot interface
-- Resizable divider between sections
-- Premium smooth transition animations
+- When user clicks 'Apply Now' button, directly open the official opportunity link in a new tab or window
+- Maintain smooth and professional user experience with appropriate loading states and transitions
 
-### 2.4 AI Chatbot (ChatGPT-Powered)
-- Custom-built chatbot UI integrated within the platform
-- Powered by ChatGPT API (not external chatgpt.com link)
-- Context-aware system automatically receives:
-  - Current opportunity title
-  - Organization name
-  - Application deadline
-  - Opportunity description
-  - User profile and skills data
-- Chatbot capabilities:\n  - Eligibility verification
-  - Step-by-step application guidance
-  - Resume improvement suggestions
-  - Common mistakes alerts
-  - Frequently asked questions support
-- Mentor-like conversational tone
-
-### 2.5 Coding Practice Module
-- Allow users to upload profile links:\n  - LeetCode profile\n  - HackerRank profile
-- Analyze and display:
+### 2.4 Coding Profile Analysis
+- Allow users to upload profile URLs:\n  - LeetCode profile URL
+  - HackerRank profile URL
+- Analyze and display performance data:
   - Total problems solved
   - Difficulty distribution (Easy/Medium/Hard)
   - Practice consistency metrics
-- Identify strengths and weak areas
-- AI-powered improvement suggestions based on performance data
+- Generate performance insights based on analyzed data:\n  - Identify strengths and weak areas
+  - Highlight improvement opportunities
+  - Track progress over time
 
-### 2.6 Smart Daily Schedule Generator\n- Prompt user: 'How many hours can you study daily?'
+### 2.5 Coding Practice Module
+- Based on coding profile analysis, recommend personalized coding problems
+- Each recommended problem includes:
+  - Problem title
+  - Platform name (LeetCode/HackerRank)
+  - Difficulty level (Easy/Medium/Hard)
+  - Direct problem link
+- Clicking the problem link opens the problem directly on the respective platform
+- Recommendations prioritize weak areas identified in performance analysis
+- Display problems in organized card or list format with clear visual hierarchy
+
+### 2.6 Smart Daily Schedule Generator
+- Prompt user: 'How many hours can you study daily?'
 - Generate personalized daily schedule based on:
   - Available study hours
   - Coding performance analysis
+  - Weak areas identified from profile data
   - User goals and priorities
 - Schedule includes:
-  - Time blocks for coding practice
-  - Revision sessions\n  - Practice exercises
+  - Time blocks for coding practice targeting weak areas
+  - Revision sessions
+  - Recommended practice exercises
 - Display in timeline or calendar-style UI
-
-### 2.7 Performance Analytics
+\n### 2.7 Performance Analytics
 - AI-driven analytics dashboard featuring:
-  - Line graph: daily progress tracking
-  - Bar chart: platform-wise performance comparison
-  - Pie chart: time usage distribution
-  - AI-generated improvement suggestions
+  - Line graph: daily progress tracking based on coding practice
+  - Bar chart: platform-wise performance comparison (LeetCode vs HackerRank)
+  - Pie chart: time usage distribution and problem difficulty breakdown
+  - Progress metrics reflecting coding profile analysis data
+  - AI-generated improvement suggestions based on practice patterns
+- Update graphs dynamically to reflect latest coding profile analysis and practice progress
 
-### 2.8 Email Management Module
-- Pre-uploaded emails in the system
+### 2.8 Email Management Module\n- Pre-uploaded emails in the system
 - Automatic email categorization:
   - Opportunities\n  - Coding platforms
   - Notifications
   - General
 - Filter, search, and priority tagging functionality
-
-### 2.9 User Profile\n- User information management\n- Skills and preferences settings
+\n### 2.9 User Profile
+- User information management\n- Skills and preferences settings
 - Profile data used for AI context and personalization
 
----
+---\n
+## 3. Design Style
 
-## 3. Design Style\n
 ### 3.1 Visual Design
-- Modern, professional startup-level interface
-- Dark and Light theme support with toggle option
+- Modern, professional startup-level interface\n- Dark and Light theme support with toggle option
 - Card-based layout with clear visual hierarchy
 - Professional icon set throughout the application
 - Smooth animations and transitions between states
 
 ### 3.2 Color Scheme
 - Primary color: Deep blue (#2563EB) for trust and professionalism
-- Secondary color: Vibrant purple (#7C3AED) for AI and innovation elements
-- Accent color: Emerald green (#10B981) for success states and progress indicators
+- Secondary color: Vibrant purple (#7C3AED) for AI and innovation elements\n- Accent color: Emerald green (#10B981) for success states and progress indicators
 - Neutral grays for backgrounds and text hierarchy
 
 ### 3.3 Layout and Typography
@@ -128,41 +117,45 @@ When user clicks 'Apply Now' button:
 ### 3.4 Interactive Elements
 - Smooth hover effects on buttons and cards
 - Loading states with elegant animations
-- Micro-interactions for user feedback
-- Resizable split-screen divider with visual indicators
+- Micro-interactions for user feedback\n- Clear visual indicators for clickable problem links
 
 ---
-\n## 4. Technical Requirements
-
+\n## 4. Technical Requirements\n
 ### 4.1 Architecture
 - Modular and scalable code structure
 - API-ready backend architecture
-- Secure iframe sandboxing for external websites
 - Context-driven AI response system
 - Clean and maintainable codebase
+- Integration with coding platform APIs or data simulation for profile analysis
 
-### 4.2 Security\n- Secure authentication and session management
-- Protected API endpoints\n- Safe iframe implementation with proper sandboxing
+### 4.2 Security
+- Secure authentication and session management
+- Protected API endpoints
 - Data encryption for sensitive user information
-\n### 4.3 Integration
-- ChatGPT API integration for AI chatbot
-- Coding platform profile analysis (LeetCode, HackerRank)
-- External application website embedding via iframe
-\n---
+- Safe handling of external profile URLs
 
+### 4.3 Integration
+- Coding platform profile analysis (LeetCode, HackerRank)
+- Direct linking to external opportunity websites and coding problems
+- Performance data processing and visualization
+
+---\n
 ## 5. User Experience Flow
 
 1. User registers/logs in via authentication page
 2. Redirected to personalized Dashboard
 3. Navigate to Present Opportunities to browse available options
-4. Click 'Apply Now' to trigger split-screen experience
-5. Complete application on left side while receiving AI guidance on right side
-6. Upload coding profiles in Coding Practice module
-7. Generate personalized schedule in Smart Schedule module
-8. Track progress in Performance Analytics\n9. Manage opportunity-related emails in Email Management\n10. Update profile and preferences as needed
+4. Click 'Apply Now' to directly open official opportunity link
+5. Upload coding profile URLs in Coding Profile Analysis section
+6. View performance insights and identified weak areas
+7. Navigate to Coding Practice module to view personalized problem recommendations
+8. Click problem links to practice directly on coding platforms
+9. Input daily available hours in Smart Schedule module
+10. Generate personalized schedule targeting weak areas
+11. Track progress in Performance Analytics with updated graphs
+12. Manage opportunity-related emails in Email Management
+13. Update profile and preferences as needed
 
 ---
-
-## 6. Application Goal
-
+\n## 6. Application Goal\n
 Create a production-ready platform that feels like 'A personal AI mentor that helps users discover opportunities, apply confidently, practice coding, manage time, and track performance' with realistic data placeholders, clear user flow, and impressive UX quality suitable for demonstration and judging.
