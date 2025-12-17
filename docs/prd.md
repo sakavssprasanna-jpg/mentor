@@ -22,44 +22,78 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 - Secure session management and user state persistence
 
 ### 2.2 Dashboard
-- Personalized welcome message displaying user name\n- Today's focus summary section\n- Performance snapshot overview
+- Personalized welcome message displaying user name\n- Today's focus summary section
+- Performance snapshot overview
 - Daily progress tracker showing solved problems vs daily target
 - Sidebar navigation menu including:\n  - Dashboard
-  - Present Opportunities
-  - Coding Practice
+  - Present Opportunities\n  - Coding Practice
   - Smart Schedule
   - Performance Analytics\n  - Emails
   - Profile\n- Card-based layout with icons and smooth animations
 
-### 2.3 Present Opportunities Module
-- Display opportunities including internships, jobs, hackathons, and scholarships with automatic date-based classification
-- Each opportunity contains:
-  - Title
-  - Organization name
-  - Start Date (opportunity opening date)
-  - End Date (application deadline)
-  - Brief description
-  - Status badge (Open/Upcoming/Closed)
-  - 'Apply Now' button\n- Automatic status determination based on current system date:\n  - **Closed**: End Date < today (not displayed in main tabs)
-  - **Upcoming/Future**: Start Date > today\n  - **Open/Present**: Start Date ≤ today ≤ End Date
-- Tab-based navigation:\n  - **Present/Open Tab**: Display currently open opportunities
-  - **Upcoming/Future Tab**: Display future opportunities not yet started
-- Sorting logic:
-  - Primary: Closest deadline (End Date ascending)
-  - Secondary: Relevance score based on user profile
-- Visual indicators:
-  - 'New' badge for opportunities added within the last 7 days
-  - Color-coded status badges (green for Open, blue for Upcoming)
-  - Deadline urgency indicator (e.g., 'Ends in 3 days')
-- When user clicks 'Apply Now' button, directly open the official opportunity link in a new tab
-- Dynamic updates to ensure users always see current and upcoming opportunities
-- Maintain smooth and professional user experience with appropriate loading states and transitions
+### 2.3 Present Opportunities Module\n- **Real-World Opportunities Database**:
+  - Display authentic opportunities including:
+    - **Internships**: Google STEP Internship, Microsoft Explore Program, Amazon SDE Intern, Meta University, Goldman Sachs Summer Analyst
+    - **Jobs**: Software Engineer at Stripe, Product Manager at Notion, Data Scientist at Airbnb, Frontend Developer at Vercel\n    - **Hackathons**: MLH Season Hackathons, Google Solution Challenge, MIT COVID-19 Challenge, NASA Space Apps Challenge
+    - **Scholarships**: Google Generation Scholarship, Palantir Women in Technology Scholarship, GitHub Campus Experts Program, Oracle Academy Scholarship
+  - Opportunities continuously updated with real-world data sources
+\n- **Opportunity Data Structure**:
+  Each opportunity contains:
+  - **Title**: Full opportunity name
+  - **Organization Name**: Company, university, or organizing body
+  - **Category**: Internship / Job / Hackathon / Scholarship
+  - **Start Date**: Opportunity opening date (when applications begin)
+  - **End Date**: Application deadline
+  - **Official Application URL**: Direct link to apply on organization's website
+  - **Short Description**: Brief overview of opportunity, requirements, and benefits (2-3 sentences)
+  - **Status Badge**: Automatically determined based on current date
 
-### 2.4 Coding Profile Analysis\n- Allow users to input profile URLs:\n  - LeetCode profile URL
-  - HackerRank profile URL
+- **Dynamic Status Classification**:
+  Automatic status determination using date-based logic:
+  - **Upcoming**: Start Date > today (applications not yet open)
+  - **Open**: Start Date ≤ today ≤ End Date (currently accepting applications)
+  - **Closed**: End Date < today (deadline passed, automatically hidden from display)
+\n- **Display Logic**:
+  - Show only **Open** and **Upcoming** opportunities in main interface
+  - Automatically hide or archive **Closed** opportunities
+  - Tab-based navigation:\n    - **Open Tab**: Display currently accepting applications
+    - **Upcoming Tab**: Display future opportunities with start dates ahead
+  - No manual intervention required for status updates
+
+- **Sorting and Organization**:
+  - Primary sort: Closest deadline (End Date ascending)
+  - Secondary sort: Relevance score based on user profile and preferences
+  - Category filters: All / Internships / Jobs / Hackathons / Scholarships
+\n- **Visual Indicators**:
+  - Color-coded status badges:\n    - Green badge for 'Open' opportunities
+    - Blue badge for 'Upcoming' opportunities
+  - 'New' badge for opportunities added within last 7 days
+  - Deadline urgency indicator (e.g., 'Ends in 3 days', 'Opens in 5 days')
+  - Category icon for quick identification
+
+- **User Interaction**:
+  - Click'Apply Now' button to directly open official application URL in new tab
+  - Hover effects showing additional details
+  - Bookmark/save favorite opportunities for quick access
+  - Share opportunity via link\n
+- **Dynamic Updates**:
+  - Automatic daily refresh to update opportunity statuses based on current date
+  - Real-time status transitions (Upcoming → Open → Closed)
+  - New opportunities automatically added from integrated data sources
+  - Expired opportunities automatically moved to archive
+  - No manual date management required
+
+- **UI/UX Design**:
+  - Clean card-based layout with professional styling
+  - Responsive design for mobile and desktop
+  - Smooth loading states and transitions
+  - Clear visual hierarchy emphasizing deadlines and categories
+  - Consistent design language with existing dashboard modules
+
+### 2.4 Coding Profile Analysis
+- Allow users to input profile URLs:\n  - LeetCode profile URL\n  - HackerRank profile URL
 - Fetch real performance data from platforms:
-  - Total problems solved correctly
-  - Difficulty-wise breakdown (Easy/Medium/Hard)
+  - Total problems solved correctly\n  - Difficulty-wise breakdown (Easy/Medium/Hard)
   - Exclude wrong attempts and unsolved problems from analysis
   - Practice consistency metrics
 - Analyze and display performance insights:
@@ -80,13 +114,13 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
   - Problem title
   - Platform name (LeetCode/HackerRank)
   - Difficulty level with color-coded badge (Easy: green, Medium: orange, Hard: red)
-  - Direct clickable link to problem on respective platform
-  - Solved/Unsolved status indicator
+  - Direct clickable link to problem on respective platform\n  - Solved/Unsolved status indicator
 - Problem filtering logic:
   - Exclude all problems already solved correctly by the user
   - Prioritize problems targeting identified weak areas
   - Balance difficulty appropriate to user's current level
-- Display problems in organized card layout:\n  - Clear visual hierarchy with card-based design
+- Display problems in organized card layout:
+  - Clear visual hierarchy with card-based design
   - Solved problems marked with checkmark icon
   - Unsolved problems highlighted for focus
   - Hover effects and smooth transitions
@@ -119,9 +153,7 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
     - Increase or decrease problem difficulty if user consistently exceeds or falls short of targets
   - Refresh schedule daily to reflect updated profile data and newly solved problems
   - Adapt time allocation based on user's performance trends and consistency
-- **UI Display**:
-  - Timeline or card-based layout showing daily schedule
-  - Each time block displays:
+- **UI Display**:\n  - Timeline or card-based layout showing daily schedule\n  - Each time block displays:
     - Start and End time
     - Task type (Coding Practice / Revision / New Topics / Break)
     - Specific problem links for practice blocks
@@ -140,7 +172,8 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
     - Weak topics identified from problems attempted but answered incorrectly
     - Strong topics based on consistently correct submissions
     - Daily and weekly submission patterns
-    - Consistency metrics and streak tracking\n- **Performance Metrics Display**:
+    - Consistency metrics and streak tracking
+- **Performance Metrics Display**:
   - **Line Graph**: Daily problems solved over time and streak visualization
   - **Bar Chart**: Difficulty-wise problem count comparison (Easy vs Medium vs Hard)
   - **Pie Chart**: Weak topics vs strong topics distribution and time usage breakdown
@@ -164,9 +197,9 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
   - Show real-time progress towards daily and weekly targets
   - Maintain historical data for trend analysis and long-term tracking
 - **Seamless Integration**:
-  - Integrate smoothly with existing dashboard navigation and layout\n  - Consistent design language with other modules
-  - Quick access from sidebar menu
-  - Performance snapshot visible on main Dashboard for at-a-glance monitoring
+  - Integrate smoothly with existing dashboard navigation and layout
+  - Consistent design language with other modules
+  - Quick access from sidebar menu\n  - Performance snapshot visible on main Dashboard for at-a-glance monitoring
 
 ### 2.8 Email Management Module
 - **Email Account Connection**:
@@ -174,31 +207,28 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
   - OAuth authentication integration supporting Gmail and Outlook
   - Request READ-ONLY access permission to user's inbox
   - Secure authentication flow with clear permission disclosure
-  - User can disconnect email account anytime from settings
-- **Real Email Fetching**:
+  - User can disconnect email account anytime from settings\n- **Real Email Fetching**:
   - Fetch real emails from connected inbox including:
     - Sender name and email address
-    - Subject line
-    - Date and time received
+    - Subject line\n    - Date and time received
     - Email content for keyword extraction
   - Periodic automatic sync to keep email list updated
   - Manual refresh option for instant sync
 - **Intelligent Email Classification**:
   - Automatically classify fetched emails into four categories:
     - **Opportunities**: Emails containing keywords like 'internship', 'job opening', 'hackathon', 'scholarship', 'application', 'career', 'hiring', 'recruitment'
-    - **Coding Platforms**: Emails from sender domains like leetcode.com, hackerrank.com, codechef.com, codeforces.com, geeksforgeeks.org\n    - **Notifications**: System alerts, updates, reminders, newsletters
-    - **General**: All other emails not fitting above categories
+    - **Coding Platforms**: Emails from sender domains like leetcode.com, hackerrank.com, codechef.com, codeforces.com, geeksforgeeks.org\n    - **Notifications**: System alerts, updates, reminders, newsletters\n    - **General**: All other emails not fitting above categories
   - Classification logic based on:\n    - Sender domain analysis
     - Subject line keyword matching
     - Email content keyword extraction
   - Machine learning enhancement for improved accuracy over time
 - **UI Display**:
-  - Clean, professional email interface with category tabs:\n    - Opportunities\n    - Coding Platforms\n    - Notifications
-    - General
+  - Clean, professional email interface with category tabs:\n    - Opportunities
+    - Coding Platforms
+    - Notifications\n    - General
   - Unread count badge displayed on each category tab
   - Email list showing:\n    - Sender name and email address
-    - Subject line
-    - Preview snippet of email content
+    - Subject line\n    - Preview snippet of email content
     - Date/time received
     - Unread indicator (bold text or colored dot)
   - Click email to view full content in modal or side panel
@@ -213,7 +243,8 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
   - Visual distinction for new opportunities received within last 7 days
 - **Privacy and Security**:
   - READ-ONLY access to user's email inbox (no send, delete, or modify permissions)
-  - Encrypted storage of email metadata\n  - No sharing of email data with third parties
+  - Encrypted storage of email metadata
+  - No sharing of email data with third parties
   - Clear privacy policy and data usage disclosure
   - User can disconnect email account anytime\n  - Compliance with data protection regulations\n- **Seamless Integration**:
   - Consistent design language with existing dashboard modules
@@ -221,7 +252,8 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
   - Quick access from sidebar navigation menu
   - Loading states during email sync
   - Error handling for connection issues
-\n### 2.9 User Profile\n- User information management\n- Coding profile URLs storage and management
+
+### 2.9 User Profile\n- User information management\n- Coding profile URLs storage and management
 - Skills and preferences settings
 - Daily target hours configuration
 - Email account connection status and management
@@ -229,15 +261,13 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 \n---
 
 ## 3. Design Style\n
-### 3.1 Visual Design
-- Modern, professional startup-level interface
+### 3.1 Visual Design\n- Modern, professional startup-level interface
 - Dark and Light theme support with toggle option
 - Card-based layout with clear visual hierarchy
 - Professional icon set throughout the application
 - Smooth animations and transitions between states
 - Color-coded difficulty badges for instant recognition
-
-### 3.2 Color Scheme
+\n### 3.2 Color Scheme
 - Primary color: Deep blue (#2563EB) for trust and professionalism
 - Secondary color: Vibrant purple (#7C3AED) for AI and innovation elements
 - Accent color: Emerald green (#10B981) for success states and progress indicators
@@ -258,14 +288,19 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 - Solved/unsolved status marks with icon animations
 
 ---
-\n## 4. Technical Requirements\n
+
+## 4. Technical Requirements
+
 ### 4.1 Architecture
-- Modular and scalable code structure\n- API-ready backend architecture
+- Modular and scalable code structure
+- API-ready backend architecture
 - Integration with LeetCode and HackerRank APIs or web scraping for real profile data fetching
 - OAuth 2.0 integration for secure email account connection (Gmail and Outlook)
 - Email parsing and classification engine using keyword analysis and sender domain logic
 - Context-driven AI response system\n- Clean and maintainable codebase\n- Date-based opportunity classification logic with automatic status updates
 - Daily data refresh mechanism for coding profiles and email sync
+- Real-time opportunity database with automated status transitions
+- Integration with opportunity data sources for continuous updates
 
 ### 4.2 Security
 - Secure authentication and session management
@@ -289,6 +324,8 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 - Real email fetching including sender, subject, date, and content keywords
 - Intelligent email classification using sender domains and keyword-based logic
 - Periodic email sync and manual refresh functionality
+- Automated opportunity database updates with real-world data sources
+- Dynamic status management without manual intervention
 
 ---
 
@@ -296,42 +333,47 @@ Students and job seekers looking for internships, jobs, hackathons, and scholars
 
 1. User registers/logs in via authentication page
 2. Redirected to personalized Dashboard showing daily progress vs target
-3. Navigate to Present Opportunities module\n4. View opportunities organized in tabs (Present/Open and Upcoming/Future)
-5. See opportunities sorted by closest deadline and relevance
-6. Identify new opportunities via 'New' badge
-7. Click 'Apply Now' to directly open official opportunity link
-8. Input coding profile URLs (LeetCode and HackerRank) in Coding Profile Analysis section
-9. System fetches real performance data and analyzes solved problems
-10. View performance insights showing strengths and identified weak areas
-11. Navigate to Coding Practice module to view personalized daily problem recommendations
-12. See problems filtered to exclude already solved ones, with difficulty color codes
-13. Click problem cards to practice directly on coding platforms
-14. Track daily progress with solved/unsolved indicators and target achievement
-15. Input daily available hours in Smart Schedule module
-16. System fetches coding performance data (weak topics, strengths, daily targets)
-17. Generate AI-driven personalized schedule with time blocks for Coding Practice, Revision, and New Topics
-18. View schedule in timeline/card layout with start-end times, task types, and direct problem links
-19. Schedule prioritizes weak topics and unsolved problems, with automatic breaks included
-20. Mark completed tasks with optional checkboxes
-21. Schedule dynamically updates next day based on previous day's progress and target achievement
-22. Navigate to Performance Analytics module\n23. View comprehensive performance dashboard with line graphs, bar charts, and pie charts based on fetched profile data
-24. Review AI-driven insights identifying weak areas, strengths, and improvement suggestions
-25. Monitor daily streaks, consistency metrics, and target vs completed problems
-26. Track performance trends and long-term progress with dynamically updated graphs
-27. Navigate to Email Management module
-28. Click'Connect Email' button to initiate OAuth authentication
-29. Choose email provider (Gmail or Outlook) and grant READ-ONLY access permission
-30. System fetches real emails from connected inbox including sender, subject, date, and content keywords
-31. Emails automatically classified into Opportunities, Coding Platforms, Notifications, and General categories
-32. View emails organized in category tabs with unread count badges
-33. Use search and filter options to find specific emails by keyword, date, sender, or read/unread status
-34. Identify highlighted opportunity emails with priority indicators and star icons
-35. Click emails to view full content in modal or side panel
-36. Manually refresh emails or rely on periodic automatic sync
-37. Disconnect email account anytime from profile settings for privacy control
-38. Update profile, preferences, and daily targets as needed
+3. Navigate to Present Opportunities module
+4. View real-world opportunities (internships, jobs, hackathons, scholarships) organized in Open and Upcoming tabs
+5. See opportunities automatically sorted by closest deadline and relevance
+6. Identify new opportunities via'New' badge and deadline urgency indicators
+7. Filter opportunities by category (All / Internships / Jobs / Hackathons / Scholarships)
+8. Click'Apply Now' to directly open official application URL in new tab
+9. Bookmark favorite opportunities for quick access
+10. System automatically updates opportunity statuses daily based on current date
+11. Closed opportunities automatically hidden from display
+12. Input coding profile URLs (LeetCode and HackerRank) in Coding Profile Analysis section
+13. System fetches real performance data and analyzes solved problems
+14. View performance insights showing strengths and identified weak areas
+15. Navigate to Coding Practice module to view personalized daily problem recommendations
+16. See problems filtered to exclude already solved ones, with difficulty color codes
+17. Click problem cards to practice directly on coding platforms
+18. Track daily progress with solved/unsolved indicators and target achievement
+19. Input daily available hours in Smart Schedule module
+20. System fetches coding performance data (weak topics, strengths, daily targets)
+21. Generate AI-driven personalized schedule with time blocks for Coding Practice, Revision, and New Topics
+22. View schedule in timeline/card layout with start-end times, task types, and direct problem links
+23. Schedule prioritizes weak topics and unsolved problems, with automatic breaks included
+24. Mark completed tasks with optional checkboxes
+25. Schedule dynamically updates next day based on previous day's progress and target achievement
+26. Navigate to Performance Analytics module\n27. View comprehensive performance dashboard with line graphs, bar charts, and pie charts based on fetched profile data
+28. Review AI-driven insights identifying weak areas, strengths, and improvement suggestions
+29. Monitor daily streaks, consistency metrics, and target vs completed problems
+30. Track performance trends and long-term progress with dynamically updated graphs
+31. Navigate to Email Management module
+32. Click 'Connect Email' button to initiate OAuth authentication
+33. Choose email provider (Gmail or Outlook) and grant READ-ONLY access permission
+34. System fetches real emails from connected inbox including sender, subject, date, and content keywords
+35. Emails automatically classified into Opportunities, Coding Platforms, Notifications, and General categories
+36. View emails organized in category tabs with unread count badges
+37. Use search and filter options to find specific emails by keyword, date, sender, or read/unread status
+38. Identify highlighted opportunity emails with priority indicators and star icons
+39. Click emails to view full content in modal or side panel
+40. Manually refresh emails or rely on periodic automatic sync
+41. Disconnect email account anytime from profile settings for privacy control
+42. Update profile, preferences, and daily targets as needed
 \n---
 
 ## 6. Application Goal
 
-Create a production-ready platform that feels like 'A personal AI mentor that helps users discover opportunities, apply confidently, practice coding with real data-driven recommendations, manage time with intelligent scheduling, track performance, and organize real emails intelligently using secure OAuth integration' with actual fetched data from coding platforms, secure email integration with automatic classification based on sender domains and keywords, intelligent problem filtering, dynamic schedule adaptation, comprehensive performance analytics with AI-driven insights, clear user flow, and impressive UX quality suitable for demonstration and judging.
+Create a production-ready platform that feels like 'A personal AI mentor that helps users discover real-world opportunities with dynamic updates, apply confidently, practice coding with real data-driven recommendations, manage time with intelligent scheduling, track performance, and organize real emails intelligently using secure OAuth integration' with actual fetched data from coding platforms, real opportunities automatically updated based on current dates, secure email integration with automatic classification based on sender domains and keywords, intelligent problem filtering, dynamic schedule adaptation, comprehensive performance analytics with AI-driven insights, clear user flow, and impressive UX quality suitable for demonstration and judging.
