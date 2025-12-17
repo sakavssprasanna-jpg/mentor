@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Briefcase, Calendar, Building2, ExternalLink, Clock, Sparkles } from 'lucide-react';
+import { Briefcase, Calendar, Building2, ExternalLink, Clock, Sparkles, List } from 'lucide-react';
 import type { Opportunity, OpportunityStatus } from '@/types';
 
 export default function Opportunities() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedStatus, setSelectedStatus] = useState<string>('open');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
 
   useEffect(() => {
     loadOpportunities();
@@ -74,7 +74,9 @@ export default function Opportunities() {
   const filteredOpportunities = sortOpportunities(
     opportunities.filter((opp) => {
       const status = getOpportunityStatus(opp);
-      if (selectedStatus === 'open') {
+      if (selectedStatus === 'all') {
+        return status === 'open' || status === 'upcoming';
+      } else if (selectedStatus === 'open') {
         return status === 'open';
       } else if (selectedStatus === 'upcoming') {
         return status === 'upcoming';
@@ -83,11 +85,25 @@ export default function Opportunities() {
     })
   );
 
+  const allCount = opportunities.filter((opp) => {
+    const status = getOpportunityStatus(opp);
+    return status === 'open' || status === 'upcoming';
+  }).length;
   const openCount = opportunities.filter((opp) => getOpportunityStatus(opp) === 'open').length;
   const upcomingCount = opportunities.filter((opp) => getOpportunityStatus(opp) === 'upcoming').length;
 
-  const handleApplyClick = (opportunity: Opportunity) => {
+  const handleApplyClick = (opportunity: Opportunity, e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
+    }
     if (opportunity.application_url) {
+      window.open(opportunity.application_url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleCardClick = (opportunity: Opportunity) => {
+    const status = getOpportunityStatus(opportunity);
+    if (status === 'open' && opportunity.application_url) {
       window.open(opportunity.application_url, '_blank', 'noopener,noreferrer');
     }
   };
@@ -134,12 +150,16 @@ export default function Opportunities() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Opportunities</h1>
         <p className="text-muted-foreground">
-          Discover current and upcoming opportunities for 2025
+          Discover and apply to real opportunities from top companies. Click any card or "Apply Now" to visit the official application page.
         </p>
       </div>
 
       <Tabs value={selectedStatus} onValueChange={setSelectedStatus}>
         <TabsList>
+          <TabsTrigger value="all" className="gap-2">
+            <List className="h-4 w-4" />
+            All ({allCount})
+          </TabsTrigger>
           <TabsTrigger value="open" className="gap-2">
             <Clock className="h-4 w-4" />
             Open ({openCount})
@@ -171,10 +191,18 @@ export default function Opportunities() {
                 const daysUntil = getDaysUntilDeadline(opportunity.end_date);
                 const isNew = isNewOpportunity(opportunity.created_at);
                 
+                const status = getOpportunityStatus(opportunity);
+                const isClickable = status === 'open' && opportunity.application_url;
+                
                 return (
                   <Card
                     key={opportunity.id}
-                    className="hover:shadow-lg transition-all duration-300 hover:border-primary/40 relative"
+                    className={`hover:shadow-lg transition-all duration-300 relative ${
+                      isClickable 
+                        ? 'cursor-pointer hover:border-primary/60 hover:scale-[1.02]' 
+                        : 'hover:border-primary/40'
+                    }`}
+                    onClick={() => handleCardClick(opportunity)}
                   >
                     {isNew && (
                       <div className="absolute -top-2 -right-2 z-10">
@@ -256,7 +284,7 @@ export default function Opportunities() {
                       
                       <Button
                         className="w-full gap-2"
-                        onClick={() => handleApplyClick(opportunity)}
+                        onClick={(e) => handleApplyClick(opportunity, e)}
                         disabled={selectedStatus === 'upcoming'}
                       >
                         <ExternalLink className="h-4 w-4" />
@@ -272,7 +300,9 @@ export default function Opportunities() {
               <CardContent className="py-12 text-center">
                 <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">
-                  {selectedStatus === 'open' 
+                  {selectedStatus === 'all' 
+                    ? 'No opportunities available at the moment. Check back later for new additions!' 
+                    : selectedStatus === 'open' 
                     ? 'No open opportunities at the moment. Check upcoming opportunities!' 
                     : 'No upcoming opportunities. Check back later for new additions!'}
                 </p>
