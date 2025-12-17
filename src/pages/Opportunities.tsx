@@ -12,6 +12,7 @@ export default function Opportunities() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadOpportunities();
@@ -19,10 +20,22 @@ export default function Opportunities() {
 
   const loadOpportunities = async () => {
     try {
+      setError(null);
       const data = await opportunitiesApi.getAll();
-      setOpportunities(data);
-    } catch (error) {
-      console.error('Failed to load opportunities:', error);
+      
+      // Only update if we have data
+      if (data && data.length > 0) {
+        setOpportunities(data);
+      } else if (opportunities.length === 0) {
+        // If no data and no cached data, set error
+        setError('No opportunities available at the moment.');
+      }
+    } catch (err) {
+      console.error('Failed to load opportunities:', err);
+      // Keep existing opportunities if fetch fails
+      if (opportunities.length === 0) {
+        setError('Failed to load opportunities. Please try again later.');
+      }
     } finally {
       setLoading(false);
     }
@@ -38,6 +51,7 @@ export default function Opportunities() {
     const endDate = new Date(opportunity.end_date);
     endDate.setHours(0, 0, 0, 0);
 
+    // Show opportunity if end date is today or in the future
     if (endDate < today) {
       return 'closed';
     } else if (startDate > today) {
@@ -300,12 +314,21 @@ export default function Opportunities() {
               <CardContent className="py-12 text-center">
                 <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">
-                  {selectedStatus === 'all' 
+                  {error || (selectedStatus === 'all' 
                     ? 'No opportunities available at the moment. Check back later for new additions!' 
                     : selectedStatus === 'open' 
-                    ? 'No open opportunities at the moment. Check upcoming opportunities!' 
-                    : 'No upcoming opportunities. Check back later for new additions!'}
+                    ? 'No open opportunities at the moment. Try the "All" or "Upcoming" tab!' 
+                    : 'No upcoming opportunities at the moment. Check the "All" or "Open" tab!')}
                 </p>
+                {error && opportunities.length === 0 && (
+                  <Button 
+                    onClick={loadOpportunities} 
+                    className="mt-4"
+                    variant="outline"
+                  >
+                    Retry
+                  </Button>
+                )}
               </CardContent>
             </Card>
           )}
